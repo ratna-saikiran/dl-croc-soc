@@ -1,0 +1,2 @@
+# program   reason (a skip without a reason is not allowed)
+test_idma   iDMAEnable = 0 in rtl/croc_pkg.sv, so the block is not in the chip and the program waits for ever

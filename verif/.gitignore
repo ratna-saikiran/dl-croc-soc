@@ -1,0 +1,3 @@
+out/
+blocks/*/runs/
+**/__pycache__/

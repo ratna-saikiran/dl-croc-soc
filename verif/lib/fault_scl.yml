@@ -1,0 +1,13 @@
+# sky130_fd_sc_hd cells for Fault: which cells are flops, and the scan multiplexer
+dffMatches:
+  - name: sky130_fd_sc_hd__dfrtp_?,sky130_fd_sc_hd__dfstp_?,sky130_fd_sc_hd__dfxtp_?
+    clk: CLK
+    d: D
+    q: Q
+muxInfo:
+  name: sky130_fd_sc_hd__mux2_1
+  a: A1
+  b: A0
+  "y": X
+  s: S
+  invertedOutput: false

@@ -1,0 +1,21 @@
+#!/bin/bash
+# verif/run <check> [args]   run one check, inside the EDA image when the tools are not installed here
+# verif/run --list           list checks;  verif/run --summary  table of the latest results
+V=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$V"); IMG=${EDA_IMAGE:-hpretl/iic-osic-tools:2026.09}
+case "${1:-}" in
+  ""|--list) for f in "$V"/checks/*.sh; do printf '%-12s %s\n' "$(basename "$f" .sh)" "$(sed -n '2s/^# *//p' "$f")"; done; exit;;
+  --summary) exec python3 "$V/lib/summary.py" "${VERIF_OUT:-$V/out}";;
+esac
+C=$V/checks/$1.sh; [ -f "$C" ] || { echo "no such check: $1"; exit 2; }; shift
+if command -v yosys >/dev/null && command -v openroad >/dev/null; then for v in RUN BLK GDS SDC NL TB SYNTH_NL FINAL_NL SOC_NL PNL SPICE ODB VERIF_OUT; do x=${!v:-}; [ -z "$x" ] || [ "${x#/}" != "$x" ] || export "$v=$PWD/$x"; done
+  exec bash "$C" "$@"; fi
+docker info >/dev/null 2>&1 || { echo "Neither the EDA tools nor Docker are available here."; exit 2; }
+# A chip routing run can need nearly all of Docker's memory. Never start next to one by accident.
+busy=$(docker ps -q --filter "ancestor=$IMG" | wc -l | tr -d ' ')
+[ "$busy" = 0 ] || [ -n "${VERIF_FORCE:-}" ] || { echo "Another container of $IMG is running (docker ps). Nothing started. Set VERIF_FORCE=1 only if it is not a routing run or there is memory to spare (docker stats)."; exit 4; }
+E=(); for v in RUN BLK GDS TOP SDC NL TB SYNTH_NL FINAL_NL SOC_NL PNL SPICE ODB VERIF_OUT; do   # file inputs: absolute, inside the repository
+  x=${!v:-}; [ -n "$x" ] || continue; case "$v:$x" in TOP:*) ;; *:/*) ;; *) x=$PWD/$x;; esac
+  case "$v:$x" in TOP:*|*:"$R"/*) ;; *) echo "$v=$x is outside $R, which is all the container can see"; exit 2;; esac; E+=(-e "$v=$x"); done
+for v in JOBS SEEDS COV_MIN CORNERS CORNER DERATE SKIP CHIP IR_LIMIT_PCT DFT_MIN PATTERNS SIM_TIMEOUT GLS_TIMEOUT LEC_TIMEOUT ERC_TIMEOUT DRC_JOBS SETTLE_NS; do [ -n "${!v:-}" ] && E+=(-e "$v=${!v}"); done
+exec docker run --rm --user 0 --entrypoint bash ${E[@]+"${E[@]}"} ${VERIF_MEM:+--memory "$VERIF_MEM"} \
+  -v "$R":"$R" -w "$R" "$IMG" -lc 'exec bash "$0" "$@"' "$C" "$@"
