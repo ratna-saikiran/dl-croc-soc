@@ -1,0 +1,30 @@
+Running program: /w/nn/hex/22.hex
+ClkFrequency:         20MHz
+UartRealBaudRate:     113636
+@     42050ns | [JTAG] Initialization success
+@     42050ns | [JTAG] Writing 0x12345678 to 0x10000000
+@     94600ns | [JTAG] Read 0x12345678 from 0x10000000
+@     94600ns | [JTAG] Read back correct data
+@     94600ns | [JTAG] Loading binary from /w/nn/hex/22.hex
+@     96900ns | [JTAG] Writing to memory @10000000 
+@    996200ns | [JTAG] Writing to memory @21000000 
+@   2955800ns | [JTAG] Writing to memory @21100310 
+@   6113700ns | [JTAG] Writing to memory @21100000 
+@   6566800ns | [JTAG] Writing to memory @21101f04 
+@   6596700ns | [CORE] Waking core via CLINT msip
+@   6596700ns | [JTAG] Writing 0x00000001 to 0x02040000
+@   6619750ns | [JTAG] Halting hart 0... 
+@   6633100ns | [JTAG] Halted
+@   6635400ns | [JTAG] Resumed hart 0 
+@   6635400ns | [CORE] Wait for end of code...
+@  27727250ns | [UART] digit 6 label 6
+@  27727250ns | [UART] raw: '{'h64, 'h69, 'h67, 'h69, 'h74, 'h20, 'h36, 'h20, 'h6c, 'h61, 'h62, 'h65, 'h6c, 'h20, 'h36, 'ha}
+@  31599250ns | [UART] cycles 176019 188879 25422 total 390657
+@  31599250ns | [UART] raw: '{'h63, 'h79, 'h63, 'h6c, 'h65, 'h73, 'h20, 'h31, 'h37, 'h36, 'h30, 'h31, 'h39, 'h20, 'h31, 'h38, 'h38, 'h38, 'h37, 'h39, 'h20, 'h32, 'h35, 'h34, 'h32, 'h32, 'h20, 'h74, 'h6f, 'h74, 'h61, 'h6c, 'h20, 'h33, 'h39, 'h30, 'h36, 'h35, 'h37, 'ha}
+@  32567250ns | [UART] LOGITS OK
+@  32567250ns | [UART] raw: '{'h4c, 'h4f, 'h47, 'h49, 'h54, 'h53, 'h20, 'h4f, 'h4b, 'ha}
+@  32594050ns | [JTAG] Simulation finished: SUCCESS
+- ../rtl/test/croc_vip.sv:278: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 33ms; walltime 12.627 s; speed 2.581 ms/s
+- Verilator: cpu 12.565 s on 1 threads; allocated 6 MB

@@ -1,0 +1,35 @@
+
+RTL
+  WARN     lint        0 Verilator errors, 0 slang errors, 6 serious warnings in our own files
+  PASS     sim         11 of 11 programs pass; skipped: test_idma 
+  PASS     bridge      4 of 4 random runs clean, 7973 NPU and 35588 CPU transactions
+  WARN     xprop       20 of 20 random power-up runs pass; 10 runs hit an assertion listed in xprop_known.txt
+  PASS     coverage    our own RTL: 98.2% lines, 74.3% toggles hit (goal 90% lines), with the bridge test
+  WARN     cdc         8 unreviewed crossing groups (1539 bits) across 2 clocks; 30 bits properly synchronised
+  PASS     formal      bridge: bmc=PASS prove=PASS cover=PASS (bounded depth 10)
+  PASS     mutation    69 of 80 planted bugs caught; 11 survive and show what is not being checked
+
+Synthesis
+  WARN     synth       0 netlist problems, 2 latches, 0 unmapped cells, 152606 cells, 1289684 um2 logic
+  PASS     cellmodels  0 mismatches in 20000 random steps over 10 primitives
+  PASS     lec         uart_block equivalence: rtl-synth=PASS synth-final=PASS
+  PASS     sdc         croc_soc constraints: 0 unclocked pins, 0 unconstrained endpoints, 0 loops, 0 constraints that matched nothing
+  WARN     dft         uart_block: 0 of 501 flops are scan flops, so a chip made from this netlist cannot be scan tested; with full scan 100.00% of testable stuck-at faults are reachable
+  PASS     gls_soc     4 of 4 programs pass on the gate netlist
+
+Layout timing and power
+  PASS     route       uart_block routing: 0 errors after 5 iterations, 0 antenna nets, 0 open pins (last step 76-misc-reportmanufacturability)
+  WARN     sta         uart_block: worst setup slack 18.856 ns (max_ss_100C_1v60), worst hold 0.108 ns (min_ff_n40C_1v95); 90 slew and 12 load limits broken in the worst corner
+  PASS     gls         uart_block gate-level simulation: rtl=PASS synth=PASS final=PASS sdf_min_ff_n40C_1v95=PASS sdf_nom_tt_025C_1v80=PASS sdf_max_ss_100C_1v60=PASS
+  PASS     power       uart_block: 0.740 mW with simulated workload, worst supply loss 0.255 mV (0.014% of 1.80 V, limit 5%)
+
+Physical
+  PASS     drc         uart_block: KLayout 0, Magic 0, zero-area 0 design-rule errors
+  PASS     lvs         uart_block: layout and netlist match
+  PASS     antenna     uart_block antenna rule: OpenROAD 0 nets, Magic 0 violations
+  PASS     erc         uart_block: 0 electrical errors on the extracted transistors
+  WARN     density     uart_block density in 1 windows: outside the limits: met1,met2,met3,met4,met5 (fill cells are added at chip level); block is smaller than one 700 um window, so this is a preview for the chip
+  PASS     gds         uart_block GDS: structure, grid, pins and die size are right
+
+Checks of the checks
+  PASS     selftest    17 of 17 planted faults were caught by the check that should catch them

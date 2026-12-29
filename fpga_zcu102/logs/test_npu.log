@@ -1,0 +1,31 @@
+Running program: ../sw/bin/test/test_coral_npu.hex
+ClkFrequency:         20MHz
+UartRealBaudRate:     113636
+@     42050ns | [JTAG] Initialization success
+@     42050ns | [JTAG] Writing 0x12345678 to 0x10000000
+@     94600ns | [JTAG] Read 0x12345678 from 0x10000000
+@     94600ns | [JTAG] Read back correct data
+@     94600ns | [JTAG] Loading binary from ../sw/bin/test/test_coral_npu.hex
+@     96900ns | [JTAG] Writing to memory @10000000 
+@    106100ns | [JTAG] Writing to memory @1000000c 
+@    119900ns | [JTAG] Writing to memory @10000020 
+@   1884000ns | [JTAG] Writing to memory @10000c18 
+@   1962200ns | [CORE] Waking core via CLINT msip
+@   1962200ns | [JTAG] Writing 0x00000001 to 0x02040000
+@   1985250ns | [JTAG] Halting hart 0... 
+@   1998600ns | [JTAG] Halted
+@   2000900ns | [JTAG] Resumed hart 0 
+@   2000900ns | [CORE] Wait for end of code...
+@   3451550ns | [UART] Coral NPU test
+@   3451550ns | [UART] raw: '{'h43, 'h6f, 'h72, 'h61, 'h6c, 'h20, 'h4e, 'h50, 'h55, 'h20, 'h74, 'h65, 'h73, 'h74, 'ha}
+@   5484350ns | [UART] NPU halted, status 1
+@   5484350ns | [UART] raw: '{'h4e, 'h50, 'h55, 'h20, 'h68, 'h61, 'h6c, 'h74, 'h65, 'h64, 'h2c, 'h20, 'h73, 'h74, 'h61, 'h74, 'h75, 'h73, 'h20, 'h31, 'ha}
+@   9303550ns | [UART] vadd errors 0, dot npu 740 ref 740
+@   9303550ns | [UART] raw: '{'h76, 'h61, 'h64, 'h64, 'h20, 'h65, 'h72, 'h72, 'h6f, 'h72, 'h73, 'h20, 'h30, 'h2c, 'h20, 'h64, 'h6f, 'h74, 'h20, 'h6e, 'h70, 'h75, 'h20, 'h37, 'h34, 'h30, 'h20, 'h72, 'h65, 'h66, 'h20, 'h37, 'h34, 'h30, 'ha}
+@  10755550ns | [UART] CORAL NPU PASS
+@  10755550ns | [UART] raw: '{'h43, 'h4f, 'h52, 'h41, 'h4c, 'h20, 'h4e, 'h50, 'h55, 'h20, 'h50, 'h41, 'h53, 'h53, 'ha}
+@  10776750ns | [JTAG] Simulation finished: SUCCESS
+- ../rtl/test/croc_vip.sv:278: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 11ms; walltime 4.854 s; speed 2.220 ms/s
+- Verilator: cpu 3.350 s on 1 threads; allocated 6 MB

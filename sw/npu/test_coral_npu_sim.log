@@ -1,0 +1,20 @@
+Running program: ../sw/bin/test/test_coral_npu.hex
+ClkFrequency:         20MHz
+UartRealBaudRate:     113636
+@     42050ns | [JTAG] Initialization success
+@     42050ns | [JTAG] Writing 0x12345678 to 0x10000000
+@     94600ns | [JTAG] Read 0x12345678 from 0x10000000
+@     94600ns | [JTAG] Read back correct data
+@     94600ns | [JTAG] Loading binary from ../sw/bin/test/test_coral_npu.hex
+@     96900ns | [JTAG] Writing to memory @10000000 
+@    106100ns | [JTAG] Writing to memory @1000000c 
+@    119900ns | [JTAG] Writing to memory @10000020 
+@   1941500ns | [JTAG] Writing to memory @10000c7c 
+@   2019700ns | [CORE] Waking core via CLINT msip
+@   2019700ns | [JTAG] Writing 0x00000001 to 0x02040000
+@   2042750ns | [JTAG] Halting hart 0... 
+@   2056100ns | [JTAG] Halted
+@   2058400ns | [JTAG] Resumed hart 0 
+@   2058400ns | [CORE] Wait for end of code...
+@   3509050ns | [UART] Coral NPU test
+@   3509050ns | [UART] raw: '{'h43, 'h6f, 'h72, 'h61, 'h6c, 'h20, 'h4e, 'h50, 'h55, 'h20, 'h74, 'h65, 'h73, 'h74, 'ha}

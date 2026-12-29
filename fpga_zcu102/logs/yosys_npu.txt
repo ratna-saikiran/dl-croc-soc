@@ -1,0 +1,54 @@
+2.53. Printing statistics.
+
+=== CoreMini_ITCM4KB_DTCM8KBAxi ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    40324 wires
+   180673 wire bits
+     3255 public wires
+    59348 public wire bits
+       97 ports
+     1013 port bits
+    44788 cells
+        1   BUFG
+        2   BUFGCE
+        4   DSP48E2
+     1067   INV
+     5449   LUT2
+     6140   LUT3
+    11885   LUT4
+    15865   LUT5
+     4317   LUT6
+       46   RAM32M16
+       12   RAMB36E2
+3. Printing statistics.
+
+=== CoreMini_ITCM4KB_DTCM8KBAxi ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    40324 wires
+   180673 wire bits
+     3255 public wires
+    59348 public wire bits
+       97 ports
+     1013 port bits
+    54162 cells
+        1   BUFG
+        2   BUFGCE
+      862   CARRY4
+        4   DSP48E2
+     6990   FDCE
+       24   FDPE
+     1491   FDRE
+     1067   INV
+     5449   LUT2
+     6140   LUT3
+    11885   LUT4
+    15865   LUT5
+     4317   LUT6
+        5   MUXF7
+        2   MUXF8
+       46   RAM32M16
+       12   RAMB36E2

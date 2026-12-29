@@ -1,0 +1,219 @@
+@     42050ns | [JTAG] Initialization success
+@     42050ns | [JTAG] Writing 0x12345678 to 0x10000000
+@     94600ns | [JTAG] Read 0x12345678 from 0x10000000
+@     94600ns | [JTAG] Read back correct data
+@     94600ns | [JTAG] Loading binary from ../sw/bin/test/test_coral_npu.hex
+@     96900ns | [JTAG] Writing to memory @10000000 
+@    106100ns | [JTAG] Writing to memory @1000000c 
+@    119900ns | [JTAG] Writing to memory @10000020 
+@   1941500ns | [JTAG] Writing to memory @10000c7c 
+@   2019700ns | [JTAG] Writing 0x00000001 to 0x02040000
+@   2042750ns | [JTAG] Halting hart 0... 
+@   2056100ns | [JTAG] Halted
+@   2058400ns | [JTAG] Resumed hart 0 
+@3438700ns [CORAL] obi W addr 21101f00 wdata 10000c7c
+@3438950ns [CORAL] obi W addr 21101f04 wdata 00000005
+@3439150ns [CORAL] obi W addr 21101f0c wdata 00000000
+@3439400ns [CORAL] obi W addr 21200004 wdata 00000000
+@3439650ns [CORAL] obi W addr 21200000 wdata 00000001
+@3439850ns [CORAL] obi W addr 21200000 wdata 00000000
+@3440250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3440850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3441450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3442050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3442650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3443250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3443850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3444450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3445050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3445650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3446250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3446850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3447450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3448050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3448650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3449250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3449850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3450450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3451050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3451650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3452250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3452850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3453450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3454050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3454650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3455250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3455850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3456450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3457050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3457650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3458250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3458850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3459450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3460050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3460650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3461250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3461850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3462450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3463050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3463650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3464250ns [CORAL] obi R addr 21200008 wdata 00000000
+@3464850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3465450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3465800ns [CORAL] npu AW 10000c7c len 0 size 1
+@3466100ns [CORAL] obi R addr 21200008 wdata 00000000
+@3466550ns [CORAL] npu AW 10000c7e len 0 size 1
+@3466700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3467300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3467300ns [CORAL] npu AW 10000c80 len 0 size 1
+@3467900ns [CORAL] obi R addr 21200008 wdata 00000000
+@3468000ns [CORAL] npu AW 10000c82 len 0 size 1
+@3468550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3468750ns [CORAL] npu AW 10000c84 len 0 size 1
+@3469200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3469500ns [CORAL] npu AW 10000c86 len 0 size 1
+@3469850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3470250ns [CORAL] npu AW 10000c88 len 0 size 1
+@3470450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3471000ns [CORAL] npu AW 10000c8a len 0 size 1
+@3471050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3471650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3471750ns [CORAL] npu AW 10000c8c len 0 size 1
+@3472300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3472500ns [CORAL] npu AW 10000c8e len 0 size 1
+@3472950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3473250ns [CORAL] npu AW 10000c90 len 0 size 1
+@3473600ns [CORAL] obi R addr 21200008 wdata 00000000
+@3474000ns [CORAL] npu AW 10000c92 len 0 size 1
+@3474200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3474750ns [CORAL] npu AW 10000c94 len 0 size 1
+@3474800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3475400ns [CORAL] obi R addr 21200008 wdata 00000000
+@3475500ns [CORAL] npu AW 10000c96 len 0 size 1
+@3476050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3476250ns [CORAL] npu AW 10000c98 len 0 size 1
+@3476700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3477000ns [CORAL] npu AW 10000c9a len 0 size 1
+@3477350ns [CORAL] obi R addr 21200008 wdata 00000000
+@3477750ns [CORAL] npu AW 10000c9c len 0 size 1
+@3477950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3478500ns [CORAL] npu AW 10000c9e len 0 size 1
+@3478550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3479150ns [CORAL] obi R addr 21200008 wdata 00000000
+@3479250ns [CORAL] npu AW 10000ca0 len 0 size 1
+@3479800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3480000ns [CORAL] npu AW 10000ca2 len 0 size 1
+@3480450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3480750ns [CORAL] npu AW 10000ca4 len 0 size 1
+@3481100ns [CORAL] obi R addr 21200008 wdata 00000000
+@3481500ns [CORAL] npu AW 10000ca6 len 0 size 1
+@3481700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3482250ns [CORAL] npu AW 10000ca8 len 0 size 1
+@3482300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3482900ns [CORAL] obi R addr 21200008 wdata 00000000
+@3483000ns [CORAL] npu AW 10000caa len 0 size 1
+@3483550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3483750ns [CORAL] npu AW 10000cac len 0 size 1
+@3484200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3484500ns [CORAL] npu AW 10000cae len 0 size 1
+@3484850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3485250ns [CORAL] npu AW 10000cb0 len 0 size 1
+@3485450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3486000ns [CORAL] npu AW 10000cb2 len 0 size 1
+@3486050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3486650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3486750ns [CORAL] npu AW 10000cb4 len 0 size 1
+@3487300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3487500ns [CORAL] npu AW 10000cb6 len 0 size 1
+@3487950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3488250ns [CORAL] npu AW 10000cb8 len 0 size 1
+@3488600ns [CORAL] obi R addr 21200008 wdata 00000000
+@3489000ns [CORAL] npu AW 10000cba len 0 size 1
+@3489200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3489750ns [CORAL] npu AW 10000cbc len 0 size 1
+@3489800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3490400ns [CORAL] obi R addr 21200008 wdata 00000000
+@3490500ns [CORAL] npu AW 10000cbe len 0 size 1
+@3491050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3491250ns [CORAL] npu AW 10000cc0 len 0 size 1
+@3491700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3492000ns [CORAL] npu AW 10000cc2 len 0 size 1
+@3492350ns [CORAL] obi R addr 21200008 wdata 00000000
+@3492750ns [CORAL] npu AW 10000cc4 len 0 size 1
+@3492950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3493500ns [CORAL] npu AW 10000cc6 len 0 size 1
+@3493550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3494150ns [CORAL] obi R addr 21200008 wdata 00000000
+@3494250ns [CORAL] npu AW 10000cc8 len 0 size 1
+@3494800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3495000ns [CORAL] npu AW 10000cca len 0 size 1
+@3495450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3495750ns [CORAL] npu AW 10000ccc len 0 size 1
+@3496100ns [CORAL] obi R addr 21200008 wdata 00000000
+@3496500ns [CORAL] npu AW 10000cce len 0 size 1
+@3496700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3497250ns [CORAL] npu AW 10000cd0 len 0 size 1
+@3497300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3497900ns [CORAL] obi R addr 21200008 wdata 00000000
+@3498000ns [CORAL] npu AW 10000cd2 len 0 size 1
+@3498550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3498750ns [CORAL] npu AW 10000cd4 len 0 size 1
+@3499200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3499500ns [CORAL] npu AW 10000cd6 len 0 size 1
+@3499850ns [CORAL] obi R addr 21200008 wdata 00000000
+@3500250ns [CORAL] npu AW 10000cd8 len 0 size 1
+@3500450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3501000ns [CORAL] npu AW 10000cda len 0 size 1
+@3501050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3501650ns [CORAL] obi R addr 21200008 wdata 00000000
+@3501750ns [CORAL] npu AW 10000cdc len 0 size 1
+@3502300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3502500ns [CORAL] npu AW 10000cde len 0 size 1
+@3502950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3503250ns [CORAL] npu AW 10000ce0 len 0 size 1
+@3503600ns [CORAL] obi R addr 21200008 wdata 00000000
+@3504000ns [CORAL] npu AW 10000ce2 len 0 size 1
+@3504200ns [CORAL] obi R addr 21200008 wdata 00000000
+@3504750ns [CORAL] npu AW 10000ce4 len 0 size 1
+@3504800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3505400ns [CORAL] obi R addr 21200008 wdata 00000000
+@3505500ns [CORAL] npu AW 10000ce6 len 0 size 1
+@3506050ns [CORAL] obi R addr 21200008 wdata 00000000
+@3506250ns [CORAL] npu AW 10000ce8 len 0 size 1
+@3506700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3507000ns [CORAL] npu AW 10000cea len 0 size 1
+@3507350ns [CORAL] obi R addr 21200008 wdata 00000000
+@3507750ns [CORAL] npu AW 10000cec len 0 size 1
+@3507950ns [CORAL] obi R addr 21200008 wdata 00000000
+@3508500ns [CORAL] npu AW 10000cee len 0 size 1
+@3508550ns [CORAL] obi R addr 21200008 wdata 00000000
+@   3509050ns | [UART] Coral NPU test
+@   3509050ns | [UART] raw: '{'h43, 'h6f, 'h72, 'h61, 'h6c, 'h20, 'h4e, 'h50, 'h55, 'h20, 'h74, 'h65, 'h73, 'h74, 'ha}
+@3509150ns [CORAL] obi R addr 21200008 wdata 00000000
+@3509250ns [CORAL] npu AW 10000cf0 len 0 size 1
+@3509800ns [CORAL] obi R addr 21200008 wdata 00000000
+@3510000ns [CORAL] npu AW 10000cf2 len 0 size 1
+@3510450ns [CORAL] obi R addr 21200008 wdata 00000000
+@3510750ns [CORAL] npu AW 10000cf4 len 0 size 1
+@3511100ns [CORAL] obi R addr 21200008 wdata 00000000
+@3511500ns [CORAL] npu AW 10000cf6 len 0 size 1
+@3511700ns [CORAL] obi R addr 21200008 wdata 00000000
+@3512250ns [CORAL] npu AW 10000cf8 len 0 size 1
+@3512300ns [CORAL] obi R addr 21200008 wdata 00000000
+@3512900ns [CORAL] obi R addr 21200008 wdata 00000000
+@3513000ns [CORAL] npu AW 10000cfa len 0 size 1
+@3513550ns [CORAL] obi R addr 21200008 wdata 00000000
+@3514150ns [CORAL] obi R addr 21200008 wdata 00000000
+@3514450ns [CORAL] obi R addr 21200008 wdata 00000000
+@   5541850ns | [UART] NPU halted, status 1
+@   5541850ns | [UART] raw: '{'h4e, 'h50, 'h55, 'h20, 'h68, 'h61, 'h6c, 'h74, 'h65, 'h64, 'h2c, 'h20, 'h73, 'h74, 'h61, 'h74, 'h75, 'h73, 'h20, 'h31, 'ha}
+@5982100ns [CORAL] obi R addr 21101f08 wdata 00000000
+@5982300ns [CORAL] obi R addr 21101f0c wdata 00000740
+@   9361050ns | [UART] vadd errors 0, dot npu 740 ref 740
+@   9361050ns | [UART] raw: '{'h76, 'h61, 'h64, 'h64, 'h20, 'h65, 'h72, 'h72, 'h6f, 'h72, 'h73, 'h20, 'h30, 'h2c, 'h20, 'h64, 'h6f, 'h74, 'h20, 'h6e, 'h70, 'h75, 'h20, 'h37, 'h34, 'h30, 'h20, 'h72, 'h65, 'h66, 'h20, 'h37, 'h34, 'h30, 'ha}
+@  10813050ns | [UART] CORAL NPU PASS
+@  10813050ns | [UART] raw: '{'h43, 'h4f, 'h52, 'h41, 'h4c, 'h20, 'h4e, 'h50, 'h55, 'h20, 'h50, 'h41, 'h53, 'h53, 'ha}
+@  10834250ns | [JTAG] Simulation finished: SUCCESS
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 11ms; walltime 37.955 s; speed 285.449 us/s
+- Verilator: cpu 37.879 s on 1 threads; allocated 15 MB

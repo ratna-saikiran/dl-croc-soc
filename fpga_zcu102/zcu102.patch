@@ -1,0 +1,604 @@
+diff -ruN a/Bender.yml b/Bender.yml
+--- a/Bender.yml	2026-12-22 16:30:52.099134988 +0000
++++ b/Bender.yml	2026-12-22 16:30:52.315901548 +0000
+@@ -16,6 +16,7 @@
+     rev: "verilator-phsauter"
+     pass_targets:
+       - { target: basys3, pass: bscane }
++      - { target: zcu102, pass: bscane }
+   tech_cells_generic:   { git: "https://github.com/pulp-platform/tech_cells_generic.git",   rev: fca524a    } # 0.2.13+
+   apb:                  { git: "https://github.com/pulp-platform/apb.git",                  version: 0.2.4  }
+   obi:                  { git: "https://github.com/pulp-platform/obi.git",                  rev: 6a724da    } # 0.1.7+
+@@ -41,11 +42,21 @@
+ 
+     # RTL
+   # Google Coral NPU scalar core CoreMini_ITCM4KB_DTCM8KBAxi (github.com/google-coral/coralnpu @ 3ec25b1, Apache-2.0)
++  - target: all(not(netlist_yosys), not(xilinx))
++    files:
++      - rtl/user_domain/coral/coral_sram.sv
++
++  # block RAM version of the NPU memory, BUFGCE clock gate
++  - target: xilinx
++    defines:
++      FPGA_XILINX: ~
++    files:
++      - xilinx/hw/coral_sram_xilinx.sv
++
+   - target: not(netlist_yosys)
+     defines:
+       USE_GENERIC: ~
+     files:
+-      - rtl/user_domain/coral/coral_sram.sv
+       - rtl/user_domain/coral/CoreMiniAxi_small.sv
+       - rtl/user_domain/coral/coral_npu_obi.sv
+ 
+@@ -82,7 +93,7 @@
+       - rtl/test/croc_vip.sv
+       - rtl/test/tb_croc_soc.sv
+ 
+-  - target: any(genesys2, basys3)
++  - target: any(genesys2, basys3, zcu102)
+     files:
+       - xilinx/hw/croc_xilinx.sv
+       - xilinx/hw/fan_ctrl.sv
+diff -ruN a/xilinx/hw/coral_sram_xilinx.sv b/xilinx/hw/coral_sram_xilinx.sv
+--- a/xilinx/hw/coral_sram_xilinx.sv	1970-01-01 00:00:00.000000000 +0000
++++ b/xilinx/hw/coral_sram_xilinx.sv	2026-12-22 16:26:33.543951763 +0000
+@@ -0,0 +1,36 @@
++// FPGA implementation of the Coral NPU "Sram" leaf (128-bit word, 16 byte lanes,
++// 1-cycle read latency) written so that it maps to block RAM.
++// Read data is held until the next read and does not change on writes, which is the
++// behaviour of the Sky130 macro version (sky130/coral_sram_sky130.sv).
++module Sram #(
++  parameter NUM_ENTRIES      = 128,
++  parameter GLOBAL_BASE_ADDR = 0
++) (
++  input                            clock,
++  input                            enable,
++  input                            write,
++  input  [$clog2(NUM_ENTRIES)-1:0] addr,
++  input  [                  127:0] wdata,
++  input  [                   15:0] wmask,
++  output [                  127:0] rdata,
++  output                           rvalid
++);
++  (* ram_style = "block" *) reg [127:0] mem [0:NUM_ENTRIES-1];
++  reg [127:0] rdata_q;
++  reg         rvalid_q;
++
++  always @(posedge clock) begin
++    rvalid_q <= enable;
++    if (enable) begin
++      if (write) begin
++        for (int i = 0; i < 16; i++)
++          if (wmask[i]) mem[addr][i*8+:8] <= wdata[i*8+:8];
++      end else begin
++        rdata_q <= mem[addr];
++      end
++    end
++  end
++
++  assign rdata  = rdata_q;
++  assign rvalid = rvalid_q;
++endmodule
+diff -ruN a/xilinx/hw/croc_xilinx.sv b/xilinx/hw/croc_xilinx.sv
+--- a/xilinx/hw/croc_xilinx.sv	2026-12-22 16:30:52.197069548 +0000
++++ b/xilinx/hw/croc_xilinx.sv	2026-12-22 16:30:52.316520664 +0000
+@@ -21,6 +21,17 @@
+ `endif
+ 
+ `ifdef TARGET_BASYS3
++  `define USE_BSCANE
++  `define USE_RESET
++  `define USE_STATUS
++  `define USE_SWITCHES
++  `define USE_LEDS
++  `define USE_VIO
++`endif
++
++`ifdef TARGET_ZCU102
++  `define USE_DIFFERENTIAL_CLOCK
++  `define USE_BSCANE
+   `define USE_RESET
+   `define USE_STATUS
+   `define USE_SWITCHES
+@@ -59,7 +70,7 @@
+   output logic   status_o,
+ `endif
+ 
+-`ifndef TARGET_BASYS3
++`ifndef USE_BSCANE
+   input  logic  jtag_tck_i,
+   input  logic  jtag_tms_i,
+   input  logic  jtag_tdi_i,
+@@ -71,7 +82,7 @@
+   output logic  jtag_vdd_o,
+   output logic  jtag_gnd_o,
+ `endif
+-`endif // TARGET_BASYS3
++`endif // USE_BSCANE
+ 
+ `ifdef USE_FAN
+   input  logic [2:0]  fan_sw, // switch 4-6
+@@ -199,7 +210,7 @@
+   //  JTAG  //
+   ////////////
+ 
+-`ifdef TARGET_BASYS3
++`ifdef USE_BSCANE
+   // BSCANE2 mode: no external pins; dmi_bscane_tap drives through config JTAG
+   logic jtag_tck_i, jtag_tms_i, jtag_tdi_i, jtag_tdo_o, jtag_trst_ni;
+   assign jtag_tck_i   = '0;
+@@ -215,7 +226,7 @@
+   logic jtag_trst_ni;
+   assign jtag_trst_ni = 1'b1;
+ `endif
+-`endif // TARGET_BASYS3
++`endif // USE_BSCANE
+ 
+ 
+   /////////////////////////
+diff -ruN a/xilinx/run_xilinx.sh b/xilinx/run_xilinx.sh
+--- a/xilinx/run_xilinx.sh	2026-12-22 16:30:52.197480421 +0000
++++ b/xilinx/run_xilinx.sh	2026-12-22 16:30:52.316738732 +0000
+@@ -43,7 +43,7 @@
+     --help, -h              Show this help message
+     --dry-run, -n           Only print commands instead of executing
+     --verbose, -v           Print commands while executing
+-    --target <board>        Target board: genesys2 (default), basys3
++    --target <board>        Target board: genesys2 (default), basys3, zcu102
+     --flist                 Regenerate compile script reading sources
+     --clkwiz                Implement clock wizard IP
+     --vio                   Implement VirtualIO IP
+@@ -142,8 +142,8 @@
+ done
+ 
+ case "$TARGET" in
+-    genesys2|basys3) ;;
+-    *) echo "[ERROR] Unknown target: $TARGET (expected genesys2 or basys3)" >&2; exit 1 ;;
++    genesys2|basys3|zcu102) ;;
++    *) echo "[ERROR] Unknown target: $TARGET (expected genesys2, basys3 or zcu102)" >&2; exit 1 ;;
+ esac
+ 
+ # parse arguments
+diff -ruN a/xilinx/scripts/add_sources.zcu102.tcl b/xilinx/scripts/add_sources.zcu102.tcl
+--- a/xilinx/scripts/add_sources.zcu102.tcl	1970-01-01 00:00:00.000000000 +0000
++++ b/xilinx/scripts/add_sources.zcu102.tcl	2026-12-22 16:31:31.515420688 +0000
+@@ -0,0 +1,271 @@
++# Copyright (c) 2024 ETH Zurich and University of Bologna.
++# Licensed under the Apache License, Version 2.0, see LICENSE for details.
++# SPDX-License-Identifier: Apache-2.0
++#
++# This script was generated automatically by bender.
++set ROOT "../../.."
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/tech_cells_generic/fpga/pad_functional_xilinx.sv \
++    ${ROOT}/rtl/tech_cells_generic/fpga/tc_clk_xilinx.sv \
++    ${ROOT}/rtl/tech_cells_generic/fpga/tc_sram_xilinx.sv \
++    ${ROOT}/rtl/tech_cells_generic/tc_sram_impl.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/common_cells/binary_to_gray.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/common_cells/cb_filter_pkg.sv \
++    ${ROOT}/rtl/common_cells/cc_onehot.sv \
++    ${ROOT}/rtl/common_cells/cdc_reset_ctrlr_pkg.sv \
++    ${ROOT}/rtl/common_cells/cf_math_pkg.sv \
++    ${ROOT}/rtl/common_cells/clk_int_div.sv \
++    ${ROOT}/rtl/common_cells/credit_counter.sv \
++    ${ROOT}/rtl/common_cells/delta_counter.sv \
++    ${ROOT}/rtl/common_cells/ecc_pkg.sv \
++    ${ROOT}/rtl/common_cells/edge_propagator_tx.sv \
++    ${ROOT}/rtl/common_cells/exp_backoff.sv \
++    ${ROOT}/rtl/common_cells/fifo_v3.sv \
++    ${ROOT}/rtl/common_cells/gray_to_binary.sv \
++    ${ROOT}/rtl/common_cells/heaviside.sv \
++    ${ROOT}/rtl/common_cells/isochronous_4phase_handshake.sv \
++    ${ROOT}/rtl/common_cells/isochronous_spill_register.sv \
++    ${ROOT}/rtl/common_cells/lfsr.sv \
++    ${ROOT}/rtl/common_cells/lfsr_16bit.sv \
++    ${ROOT}/rtl/common_cells/lfsr_8bit.sv \
++    ${ROOT}/rtl/common_cells/lossy_valid_to_stream.sv \
++    ${ROOT}/rtl/common_cells/mv_filter.sv \
++    ${ROOT}/rtl/common_cells/onehot_to_bin.sv \
++    ${ROOT}/rtl/common_cells/plru_tree.sv \
++    ${ROOT}/rtl/common_cells/passthrough_stream_fifo.sv \
++    ${ROOT}/rtl/common_cells/popcount.sv \
++    ${ROOT}/rtl/common_cells/ring_buffer.sv \
++    ${ROOT}/rtl/common_cells/rr_arb_tree.sv \
++    ${ROOT}/rtl/common_cells/rstgen_bypass.sv \
++    ${ROOT}/rtl/common_cells/serial_deglitch.sv \
++    ${ROOT}/rtl/common_cells/shift_reg.sv \
++    ${ROOT}/rtl/common_cells/shift_reg_gated.sv \
++    ${ROOT}/rtl/common_cells/spill_register_flushable.sv \
++    ${ROOT}/rtl/common_cells/stream_demux.sv \
++    ${ROOT}/rtl/common_cells/stream_filter.sv \
++    ${ROOT}/rtl/common_cells/stream_fork.sv \
++    ${ROOT}/rtl/common_cells/stream_intf.sv \
++    ${ROOT}/rtl/common_cells/stream_join_dynamic.sv \
++    ${ROOT}/rtl/common_cells/stream_mux.sv \
++    ${ROOT}/rtl/common_cells/stream_throttle.sv \
++    ${ROOT}/rtl/common_cells/sub_per_hash.sv \
++    ${ROOT}/rtl/common_cells/sync.sv \
++    ${ROOT}/rtl/common_cells/sync_wedge.sv \
++    ${ROOT}/rtl/common_cells/unread.sv \
++    ${ROOT}/rtl/common_cells/read.sv \
++    ${ROOT}/rtl/common_cells/addr_decode_dync.sv \
++    ${ROOT}/rtl/common_cells/boxcar.sv \
++    ${ROOT}/rtl/common_cells/cdc_2phase.sv \
++    ${ROOT}/rtl/common_cells/cdc_4phase.sv \
++    ${ROOT}/rtl/common_cells/clk_int_div_static.sv \
++    ${ROOT}/rtl/common_cells/trip_counter.sv \
++    ${ROOT}/rtl/common_cells/addr_decode.sv \
++    ${ROOT}/rtl/common_cells/addr_decode_napot.sv \
++    ${ROOT}/rtl/common_cells/multiaddr_decode.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/common_cells/cb_filter.sv \
++    ${ROOT}/rtl/common_cells/cdc_fifo_2phase.sv \
++    ${ROOT}/rtl/common_cells/clk_mux_glitch_free.sv \
++    ${ROOT}/rtl/common_cells/counter.sv \
++    ${ROOT}/rtl/common_cells/ecc_decode.sv \
++    ${ROOT}/rtl/common_cells/ecc_encode.sv \
++    ${ROOT}/rtl/common_cells/edge_detect.sv \
++    ${ROOT}/rtl/common_cells/lzc.sv \
++    ${ROOT}/rtl/common_cells/max_counter.sv \
++    ${ROOT}/rtl/common_cells/rstgen.sv \
++    ${ROOT}/rtl/common_cells/spill_register.sv \
++    ${ROOT}/rtl/common_cells/stream_delay.sv \
++    ${ROOT}/rtl/common_cells/stream_fifo.sv \
++    ${ROOT}/rtl/common_cells/stream_fork_dynamic.sv \
++    ${ROOT}/rtl/common_cells/stream_join.sv \
++    ${ROOT}/rtl/common_cells/cdc_reset_ctrlr.sv \
++    ${ROOT}/rtl/common_cells/cdc_fifo_gray.sv \
++    ${ROOT}/rtl/common_cells/fall_through_register.sv \
++    ${ROOT}/rtl/common_cells/id_queue.sv \
++    ${ROOT}/rtl/common_cells/stream_to_mem.sv \
++    ${ROOT}/rtl/common_cells/stream_arbiter_flushable.sv \
++    ${ROOT}/rtl/common_cells/stream_fifo_optimal_wrap.sv \
++    ${ROOT}/rtl/common_cells/stream_register.sv \
++    ${ROOT}/rtl/common_cells/stream_xbar.sv \
++    ${ROOT}/rtl/common_cells/cdc_fifo_gray_clearable.sv \
++    ${ROOT}/rtl/common_cells/cdc_2phase_clearable.sv \
++    ${ROOT}/rtl/common_cells/mem_to_banks_detailed.sv \
++    ${ROOT}/rtl/common_cells/stream_arbiter.sv \
++    ${ROOT}/rtl/common_cells/stream_omega_net.sv \
++    ${ROOT}/rtl/common_cells/mem_to_banks.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/obi/obi_pkg.sv \
++    ${ROOT}/rtl/obi/obi_intf.sv \
++    ${ROOT}/rtl/obi/obi_rready_converter.sv \
++    ${ROOT}/rtl/obi/apb_to_obi.sv \
++    ${ROOT}/rtl/obi/obi_to_apb.sv \
++    ${ROOT}/rtl/obi/obi_atop_resolver.sv \
++    ${ROOT}/rtl/obi/obi_cut.sv \
++    ${ROOT}/rtl/obi/obi_demux.sv \
++    ${ROOT}/rtl/obi/obi_err_sbr.sv \
++    ${ROOT}/rtl/obi/obi_mux.sv \
++    ${ROOT}/rtl/obi/obi_sram_shim.sv \
++    ${ROOT}/rtl/obi/obi_xbar.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/apb/apb_pkg.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/cve2/cve2_pkg.sv \
++    ${ROOT}/rtl/cve2/cve2_alu.sv \
++    ${ROOT}/rtl/cve2/cve2_branch_predict.sv \
++    ${ROOT}/rtl/cve2/cve2_compressed_decoder.sv \
++    ${ROOT}/rtl/cve2/cve2_controller.sv \
++    ${ROOT}/rtl/cve2/cve2_counter.sv \
++    ${ROOT}/rtl/cve2/cve2_csr.sv \
++    ${ROOT}/rtl/cve2/cve2_decoder.sv \
++    ${ROOT}/rtl/cve2/cve2_fetch_fifo.sv \
++    ${ROOT}/rtl/cve2/cve2_load_store_unit.sv \
++    ${ROOT}/rtl/cve2/cve2_multdiv_fast.sv \
++    ${ROOT}/rtl/cve2/cve2_multdiv_slow.sv \
++    ${ROOT}/rtl/cve2/cve2_pmp.sv \
++    ${ROOT}/rtl/cve2/cve2_register_file_ff.sv \
++    ${ROOT}/rtl/cve2/cve2_wb.sv \
++    ${ROOT}/rtl/cve2/cve2_cs_registers.sv \
++    ${ROOT}/rtl/cve2/cve2_ex_block.sv \
++    ${ROOT}/rtl/cve2/cve2_id_stage.sv \
++    ${ROOT}/rtl/cve2/cve2_prefetch_buffer.sv \
++    ${ROOT}/rtl/cve2/cve2_if_stage.sv \
++    ${ROOT}/rtl/cve2/cve2_core.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/idma/idma_pkg.sv \
++    ${ROOT}/rtl/idma/idma_channel_coupler.sv \
++    ${ROOT}/rtl/idma/idma_dataflow_element.sv \
++    ${ROOT}/rtl/idma/idma_obi_read.sv \
++    ${ROOT}/rtl/idma/idma_obi_write.sv \
++    ${ROOT}/rtl/idma/idma_nd_midend.sv \
++    ${ROOT}/rtl/idma/idma_transfer_id_gen.sv \
++    ${ROOT}/rtl/idma/idma_legalizer_page_splitter.sv \
++    ${ROOT}/rtl/idma/idma_transport_layer_rw_obi.sv \
++    ${ROOT}/rtl/idma/idma_legalizer_rw_obi.sv \
++    ${ROOT}/rtl/idma/idma_backend_rw_obi.sv \
++    ${ROOT}/rtl/idma/croc_idma.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/obi_uart/obi_uart_pkg.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_baudgen.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_interrupts.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_modem.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_rx.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_tx.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart_register.sv \
++    ${ROOT}/rtl/obi_uart/obi_uart.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/riscv-dbg/dm_pkg.sv \
++    ${ROOT}/rtl/riscv-dbg/debug_rom/debug_rom.sv \
++    ${ROOT}/rtl/riscv-dbg/debug_rom/debug_rom_one_scratch.sv \
++    ${ROOT}/rtl/riscv-dbg/dm_csrs.sv \
++    ${ROOT}/rtl/riscv-dbg/dm_mem.sv \
++    ${ROOT}/rtl/riscv-dbg/dmi_cdc.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/riscv-dbg/dmi_bscane_tap.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/riscv-dbg/dm_sba.sv \
++    ${ROOT}/rtl/riscv-dbg/dm_top.sv \
++    ${ROOT}/rtl/riscv-dbg/dmi_jtag.sv \
++    ${ROOT}/rtl/riscv-dbg/dm_obi_top.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/croc_pkg.sv \
++    ${ROOT}/rtl/user_pkg.sv \
++    ${ROOT}/rtl/soc_ctrl/soc_ctrl_regs_pkg.sv \
++    ${ROOT}/rtl/gpio/gpio_reg_pkg.sv \
++    ${ROOT}/rtl/clint/clint_reg_pkg.sv \
++    ${ROOT}/rtl/obi_timer/obi_timer_reg_pkg.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/xilinx/hw/coral_sram_xilinx.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/user_domain/coral/CoreMiniAxi_small.sv \
++    ${ROOT}/rtl/user_domain/coral/coral_npu_obi.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/rtl/core_wrap.sv \
++    ${ROOT}/rtl/bootrom/bootrom.sv \
++    ${ROOT}/rtl/soc_ctrl/soc_ctrl_regs.sv \
++    ${ROOT}/rtl/gpio/gpio_reg_top.sv \
++    ${ROOT}/rtl/gpio/gpio.sv \
++    ${ROOT}/rtl/clint/clint.sv \
++    ${ROOT}/rtl/obi_timer/obi_timer.sv \
++    ${ROOT}/rtl/croc_domain.sv \
++    ${ROOT}/rtl/user_domain.sv \
++    ${ROOT}/rtl/croc_soc.sv \
++]
++
++add_files -norecurse -fileset [current_fileset] [list \
++    ${ROOT}/xilinx/hw/croc_xilinx.sv \
++    ${ROOT}/xilinx/hw/fan_ctrl.sv \
++]
++
++set_property include_dirs [list \
++    ${ROOT}/rtl/apb/include \
++    ${ROOT}/rtl/common_cells/include \
++    ${ROOT}/rtl/cve2/include \
++    ${ROOT}/rtl/idma/include \
++    ${ROOT}/rtl/obi/include \
++] [current_fileset]
++
++set_property include_dirs [list \
++    ${ROOT}/rtl/apb/include \
++    ${ROOT}/rtl/common_cells/include \
++    ${ROOT}/rtl/cve2/include \
++    ${ROOT}/rtl/idma/include \
++    ${ROOT}/rtl/obi/include \
++] [current_fileset -simset]
++
++set_property verilog_define [list \
++    TARGET_FPGA \
++    TARGET_SYNTHESIS \
++    TARGET_VIVADO \
++    TARGET_XILINX \
++    TARGET_ZCU102 \
++    TARGET_BSCANE \
++    FPGA_XILINX \
++    USE_GENERIC \
++    COMMON_CELLS_ASSERTS_OFF=1 \
++] [current_fileset]
++
++set_property verilog_define [list \
++    TARGET_FPGA \
++    TARGET_SYNTHESIS \
++    TARGET_VIVADO \
++    TARGET_XILINX \
++    TARGET_ZCU102 \
++    TARGET_BSCANE \
++    FPGA_XILINX \
++    USE_GENERIC \
++    COMMON_CELLS_ASSERTS_OFF=1 \
++] [current_fileset -simset]
++
+diff -ruN a/xilinx/scripts/common.tcl b/xilinx/scripts/common.tcl
+--- a/xilinx/scripts/common.tcl	2026-12-22 16:30:52.198093016 +0000
++++ b/xilinx/scripts/common.tcl	2026-12-22 16:30:52.316998328 +0000
+@@ -15,6 +15,11 @@
+ set hwdev(basys3) "xc7a35t_0"
+ set cfgmp(basys3) "s25fl032p-spi-x1_x2_x4"
+ 
++# zcu102 board params (the part needs a paid Vivado licence)
++set bpart(zcu102) "xilinx.com:zcu102:part0:3.4"
++set fpart(zcu102) "xczu9eg-ffvb1156-2-e"
++set hwdev(zcu102) "xczu9_0"
++
+ # vcu128 board params
+ set bpart(vcu128) "xilinx.com:vcu128:part0:1.0"
+ set fpart(vcu128) "xcvu37p-fsvh2892-2L-e"
+diff -ruN a/xilinx/scripts/hex2ihex.py b/xilinx/scripts/hex2ihex.py
+--- a/xilinx/scripts/hex2ihex.py	1970-01-01 00:00:00.000000000 +0000
++++ b/xilinx/scripts/hex2ihex.py	2026-12-22 16:38:32.897683144 +0000
+@@ -0,0 +1,26 @@
++#!/usr/bin/env python3
++"""hex2ihex.py <in.hex> <out.ihex>: Verilog @-hex (simulation format) to Intel HEX for OpenOCD."""
++import sys
++
++
++def record(kind, addr, data):
++    body = bytes([len(data), addr >> 8, addr & 0xFF, kind]) + bytes(data)
++    return ":" + (body + bytes([-sum(body) & 0xFF])).hex().upper() + "\n"
++
++
++addr, upper, out = 0, None, []
++for line in open(sys.argv[1]):
++    line = line.split("//")[0].strip()
++    if line.startswith("@"):
++        addr = int(line[1:], 16)
++        continue
++    data = bytes.fromhex(line)
++    while data:
++        if addr >> 16 != upper:
++            upper = addr >> 16
++            out.append(record(4, 0, upper.to_bytes(2, "big")))
++        n = min(16, len(data), 0x10000 - (addr & 0xFFFF))
++        out.append(record(0, addr & 0xFFFF, data[:n]))
++        addr, data = addr + n, data[n:]
++out.append(record(1, 0, b""))
++open(sys.argv[2], "w").writelines(out)
+diff -ruN a/xilinx/scripts/impl_ip.tcl b/xilinx/scripts/impl_ip.tcl
+--- a/xilinx/scripts/impl_ip.tcl	2026-12-22 16:30:52.198681526 +0000
++++ b/xilinx/scripts/impl_ip.tcl	2026-12-22 16:30:52.317216824 +0000
+@@ -50,6 +50,17 @@
+                     CONFIG.CLKOUT1_PHASE_ERROR {109.126} \
+                     ] [get_ips $proj]
+             }
++            zcu102 {
++                # the wizard picks the MMCM dividers
++                set_property -dict [list \
++                    CONFIG.PRIM_SOURCE {No_buffer} \
++                    CONFIG.PRIM_IN_FREQ {125.000} \
++                    CONFIG.CLKOUT1_USED {true} \
++                    CONFIG.CLK_OUT1_PORT {clk_20} \
++                    CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {20.000} \
++                    CONFIG.NUM_OUT_CLKS {1} \
++                    ] [get_ips $proj]
++            }
+             default { no_cfg_exit $proj $board }
+         }
+     }
+diff -ruN a/xilinx/scripts/openocd.zcu102.tcl b/xilinx/scripts/openocd.zcu102.tcl
+--- a/xilinx/scripts/openocd.zcu102.tcl	1970-01-01 00:00:00.000000000 +0000
++++ b/xilinx/scripts/openocd.zcu102.tcl	2026-12-22 16:31:31.032842849 +0000
+@@ -0,0 +1,43 @@
++# SPDX-License-Identifier: Apache-2.0
++#
++# OpenOCD (>= 0.12) for Croc on the ZCU102, through the on-board USB-JTAG and BSCANE2.
++# No external probe is needed. Close the Vivado hardware manager first.
++#
++#   openocd -f openocd.zcu102.tcl -c "run_hex program.ihex"
++
++source [find interface/ftdi/digilent_jtag_smt2_nc.cfg]
++adapter speed 1000
++transport select jtag
++source [find target/xilinx_zynqmp.cfg]
++
++set _TARGETNAME $_CHIPNAME.croc
++target create $_TARGETNAME riscv -chain-position $_CHIPNAME.ps
++
++# 12-bit chain instruction codes: USER3 -> DTMCS, USER4 -> DMI
++riscv set_ir idcode 0x249
++riscv set_ir dtmcs  0x922
++riscv set_ir dmi    0x923
++catch { riscv set_mem_access sysbus progbuf }
++
++# Same sequence as the simulation testbench: load, wake the boot ROM with CLINT msip,
++# wait for the exit code (soc_ctrl status = code << 1 | 1).
++proc run_hex {file {timeout_s 60}} {
++    halt
++    mww 0x03000008 0
++    load_image $file 0x0 ihex
++    mww 0x02040000 1
++    resume 0x02000000
++    for {set i 0} {$i < $timeout_s * 10} {incr i} {
++        sleep 100
++        set status [lindex [read_memory 0x03000008 32 1] 0]
++        if { $status != 0 } {
++            echo "Program finished, exit code [expr {$status >> 1}]"
++            shutdown
++            return
++        }
++    }
++    echo "Timeout: program did not finish"
++    shutdown error
++}
++
++init
+diff -ruN a/xilinx/src/zcu102.xdc b/xilinx/src/zcu102.xdc
+--- a/xilinx/src/zcu102.xdc	1970-01-01 00:00:00.000000000 +0000
++++ b/xilinx/src/zcu102.xdc	2026-12-22 16:31:31.030191941 +0000
+@@ -0,0 +1,49 @@
++# Solderpad Hardware License, Version 0.51, see LICENSE for details.
++# SPDX-License-Identifier: SHL-0.51
++#
++# ZCU102 (xczu9eg-ffvb1156-2-e). Pins are from AMD's ZCU102 Rev 1.0 master XDC.
++
++#############
++# Sys Clock #
++#############
++
++# 125 MHz fixed differential clock (CLK_125)
++create_clock -period 8.000 -name sys_clk [get_ports sys_clk_p]
++
++# 20 MHz SoC clock, generated and constrained by the clock wizard
++set soc_clk [get_clocks -of_objects [get_pins i_clkwiz/clk_20]]
++
++# RISC-V debug runs on the FPGA's own JTAG clock (BSCANE2), kept below 10 MHz
++create_clock -period 100.000 -name bscan_tck [get_pins -hier -filter {NAME =~ *i_tap_dtmcs/TCK}]
++set_clock_groups -asynchronous -group [get_clocks bscan_tck] -group $soc_clk
++
++##############
++# Slow IO    #
++##############
++
++# Buttons, switches, LEDs and UART are asynchronous to the SoC clock
++set_false_path -from [get_ports {sys_reset gpio_i[*] uart_rx_i}]
++set_false_path -to   [get_ports {gpio_o[*] status_o uart_tx_o}]
++
++###############
++# Assign Pins #
++###############
++
++set_property -dict { PACKAGE_PIN G21  IOSTANDARD LVDS_25  } [get_ports { sys_clk_p }]; # CLK_125_P
++set_property -dict { PACKAGE_PIN F21  IOSTANDARD LVDS_25  } [get_ports { sys_clk_n }]; # CLK_125_N
++
++set_property -dict { PACKAGE_PIN AM13 IOSTANDARD LVCMOS33 } [get_ports { sys_reset }]; # CPU_RESET button, active high
++
++set_property -dict { PACKAGE_PIN AN14 IOSTANDARD LVCMOS33 } [get_ports { gpio_i[0] }]; # GPIO_DIP_SW0
++set_property -dict { PACKAGE_PIN AP14 IOSTANDARD LVCMOS33 } [get_ports { gpio_i[1] }]; # GPIO_DIP_SW1
++set_property -dict { PACKAGE_PIN AM14 IOSTANDARD LVCMOS33 } [get_ports { gpio_i[2] }]; # GPIO_DIP_SW2
++set_property -dict { PACKAGE_PIN AN13 IOSTANDARD LVCMOS33 } [get_ports { gpio_i[3] }]; # GPIO_DIP_SW3
++
++set_property -dict { PACKAGE_PIN AG14 IOSTANDARD LVCMOS33 } [get_ports { gpio_o[0] }]; # GPIO_LED_0
++set_property -dict { PACKAGE_PIN AF13 IOSTANDARD LVCMOS33 } [get_ports { gpio_o[1] }]; # GPIO_LED_1
++set_property -dict { PACKAGE_PIN AE13 IOSTANDARD LVCMOS33 } [get_ports { gpio_o[2] }]; # GPIO_LED_2
++set_property -dict { PACKAGE_PIN AJ14 IOSTANDARD LVCMOS33 } [get_ports { gpio_o[3] }]; # GPIO_LED_3
++set_property -dict { PACKAGE_PIN AL12 IOSTANDARD LVCMOS33 } [get_ports { status_o  }]; # GPIO_LED_7
++
++set_property -dict { PACKAGE_PIN F13  IOSTANDARD LVCMOS33 } [get_ports { uart_tx_o }]; # UART2_RXD_I_FPGA_TXD
++set_property -dict { PACKAGE_PIN E13  IOSTANDARD LVCMOS33 } [get_ports { uart_rx_i }]; # UART2_TXD_O_FPGA_RXD

@@ -1,0 +1,80 @@
+FAIL 1 mutate -mode const1 -module bridge_props -cell $procmux$796_CMP0 -port Y -portbit 0 -wire dut.m_r_valid -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:191.16-191.64 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:185.5-193.12
+FAIL 4 mutate -mode inv -module bridge_props -cell $driver$dut.b_addr_q -port Q -portbit 9 -wire dut.b_addr_q -wirebit 9 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 3 mutate -mode const0 -module bridge_props -cell $procmux$1058 -port Y -portbit 0 -wire dut.b_lane_end -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:137.32-137.50 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:137.5-139.59
+FAIL 2 mutate -mode inv -module bridge_props -cell $driver$dut.b_data_q -port D -portbit 6 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 7 mutate -mode cnot0 -module bridge_props -cell $procmux$691 -port B -portbit 376 -ctrlbit 455 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.18-243.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:208.7-245.14
+FAIL 8 mutate -mode inv -module bridge_props -cell $procmux$477 -port B -portbit 5 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:221.33-223.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:221.18-223.12
+FAIL 9 mutate -mode inv -module bridge_props -cell $procmux$1129_CMP0 -port Y -portbit 0 -wire dut.s_b_ready -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:86.16-86.43 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:83.5-91.12
+FAIL 5 mutate -mode const0 -module bridge_props -cell $procmux$422 -port Y -portbit 56 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:234.58-237.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:234.17-237.12
+FAIL 6 mutate -mode inv -module bridge_props -cell $200 -port S -portbit 121 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:235.11-235.59
+FAIL 10 mutate -mode inv -module bridge_props -cell $driver$dut.b_last_q -port Q -portbit 0 -wire dut.b_last_q -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 11 mutate -mode cnot0 -module bridge_props -cell $procmux$649 -port A -portbit 1 -ctrlbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:209.17-220.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:208.7-245.14
+FAIL 12 mutate -mode const0 -module bridge_props -cell $125 -port A -portbit 12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:171.25-171.56
+FAIL 13 mutate -mode const1 -module bridge_props -cell $procmux$616 -port B -portbit 22 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:212.27-215.14 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:212.11-219.14
+FAIL 14 mutate -mode inv -module bridge_props -cell $procmux$1083 -port A -portbit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:100.21-109.10 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:100.7-109.10
+FAIL 16 mutate -mode inv -module bridge_props -cell $procmux$756 -port Y -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:203.37-203.61 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:203.7-203.61
+FAIL 17 mutate -mode inv -module bridge_props -cell $driver$dut.b_data_q -port Q -portbit 45 -wire dut.b_data_q -wirebit 45 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 19 mutate -mode cnot0 -module bridge_props -cell $driver$dut.b_data_q -port Q -portbit 115 -ctrlbit 114 -wire dut.b_data_q -wirebit 115 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 18 mutate -mode const0 -module bridge_props -cell $106 -port Y -portbit 0 -wire dut.m_r_last -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:161.24-161.42
+FAIL 20 mutate -mode cnot0 -module bridge_props -cell $219 -port Y -portbit 25 -ctrlbit 24 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:178.15-178.42
+FAIL 21 mutate -mode inv -module bridge_props -cell $driver$dut.a_we_q -port Q -portbit 0 -wire dut.a_we_q -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 22 mutate -mode cnot0 -module bridge_props -cell $61 -port A -portbit 79 -ctrlbit 122 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:115.22-115.54
+FAIL 23 mutate -mode cnot0 -module bridge_props -cell $218 -port Y -portbit 18 -ctrlbit 3 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:178.19-178.42
+FAIL 25 mutate -mode cnot0 -module bridge_props -cell $125 -port Y -portbit 4 -ctrlbit 23 -wire mreq -wirebit 7 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:171.25-171.56
+FAIL 26 mutate -mode cnot1 -module bridge_props -cell $procmux$438 -port Y -portbit 5 -ctrlbit 28 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:229.52-232.14 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:229.11-232.14
+FAIL 27 mutate -mode const0 -module bridge_props -cell $114 -port Y -portbit 0 -wire dut.b_issue -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:163.18-163.95
+FAIL 24 mutate -mode const0 -module bridge_props -cell $procmux$390 -port A -portbit 11 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.46-243.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.18-243.12
+FAIL 30 mutate -mode inv -module bridge_props -cell $driver$dut.a_wdata_q -port Q -portbit 4 -wire dut.a_wdata_q -wirebit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 28 mutate -mode const0 -module bridge_props -cell $222 -port A -portbit 15 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:179.45-179.67
+FAIL 31 mutate -mode const0 -module bridge_props -cell $procmux$1100 -port A -portbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:87.32-87.46 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:87.16-87.46
+FAIL 32 mutate -mode cnot1 -module bridge_props -cell $65 -port A -portbit 2 -ctrlbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:137.9-137.25
+FAIL 35 mutate -mode inv -module bridge_props -cell $178 -port A -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:227.13-227.50
+FAIL 36 mutate -mode const1 -module bridge_props -cell $123 -port Y -portbit 3 -wire mreq -wirebit 38 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:170.25-170.79
+FAIL 38 mutate -mode const1 -module bridge_props -cell $procmux$1124 -port S -portbit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:88.16-88.43 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:83.5-91.12
+FAIL 39 mutate -mode inv -module bridge_props -cell $driver$dut.b_data_q -port Q -portbit 12 -wire dut.b_data_q -wirebit 12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 37 mutate -mode inv -module bridge_props -cell $procmux$385 -port B -portbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.46-243.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.18-243.12
+FAIL 40 mutate -mode const1 -module bridge_props -cell $driver$dut.b_strb_q -port Q -portbit 0 -wire dut.b_strb_q -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 42 mutate -mode inv -module bridge_props -cell $driver$dut.b_addr_q -port Q -portbit 1 -wire dut.b_addr_q -wirebit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 44 mutate -mode inv -module bridge_props -cell $procmux$1073 -port S -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:110.37-110.57 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:110.7-110.57
+FAIL 43 mutate -mode const1 -module bridge_props -cell $221 -port Y -portbit 30 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:179.56-179.66
+FAIL 45 mutate -mode const0 -module bridge_props -cell $122 -port A -portbit 9 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:170.43-170.72
+FAIL 48 mutate -mode const1 -module bridge_props -cell $66 -port A -portbit 2 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:138.14-138.30
+FAIL 47 mutate -mode inv -module bridge_props -cell $procmux$759 -port A -portbit 2 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:191.31-191.64 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:191.16-191.64
+FAIL 49 mutate -mode const1 -module bridge_props -cell $procmux$1140 -port A -portbit 2 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:84.30-84.70 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:84.16-84.70
+FAIL 50 mutate -mode inv -module bridge_props -cell $procmux$677 -port S -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:221.18-223.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:208.7-245.14
+FAIL 52 mutate -mode cnot0 -module bridge_props -cell $driver$dut.b_id_q -port Q -portbit 4 -ctrlbit 5 -wire dut.b_id_q -wirebit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 53 mutate -mode inv -module bridge_props -cell $procmux$445 -port B -portbit 11 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:227.13-227.51 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:225.11-228.14
+FAIL 54 mutate -mode cnot1 -module bridge_props -cell $225 -port Y -portbit 6 -ctrlbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:241.23-241.37
+FAIL 55 mutate -mode const0 -module bridge_props -cell $19 -port Y -portbit 14 -wire dut.s_w_strb -wirebit 14 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:75.23-75.61
+FAIL 58 mutate -mode const1 -module bridge_props -cell $driver$dut.a_rdata_q -port Q -portbit 13 -wire dut.a_rdata_q -wirebit 13 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 60 mutate -mode inv -module bridge_props -cell $procmux$795 -port Y -portbit 0 -wire dut.b_d -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:191.16-191.64 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:185.5-193.12
+FAIL 62 mutate -mode inv -module bridge_props -cell $procmux$1124 -port B -portbit 2 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:88.16-88.43 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:83.5-91.12
+FAIL 63 mutate -mode inv -module bridge_props -cell $223 -port B -portbit 25 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:179.22-179.67
+FAIL 64 mutate -mode inv -module bridge_props -cell $180 -port B -portbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:229.15-229.30
+FAIL 66 mutate -mode const0 -module bridge_props -cell $driver$dut.a_rdata_q -port Q -portbit 9 -wire dut.a_rdata_q -wirebit 9 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 67 mutate -mode const1 -module bridge_props -cell $procmux$754 -port A -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:204.48-207.10 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:204.7-207.10
+FAIL 68 mutate -mode cnot1 -module bridge_props -cell $procmux$804_CMP0 -port A -portbit 1 -ctrlbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:187.16-187.44 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:185.5-193.12
+FAIL 70 mutate -mode inv -module bridge_props -cell $125 -port Y -portbit 18 -wire mreq -wirebit 21 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:171.25-171.56
+FAIL 72 mutate -mode const1 -module bridge_props -cell $procmux$1058 -port Y -portbit 1 -wire dut.b_lane_end -wirebit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:137.32-137.50 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:137.5-139.59
+FAIL 73 mutate -mode const1 -module bridge_props -cell $procmux$706 -port S -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:209.17-220.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:208.7-245.14
+FAIL 74 mutate -mode cnot1 -module bridge_props -cell $driver$dut.b_id_q -port Q -portbit 0 -ctrlbit 3 -wire dut.b_id_q -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 75 mutate -mode const1 -module bridge_props -cell $procmux$1070 -port S -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:111.37-111.57 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:111.7-111.57
+FAIL 69 mutate -mode cnot1 -module bridge_props -cell $procmux$772 -port A -portbit 0 -ctrlbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:189.31-189.44 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:189.16-189.44
+FAIL 76 mutate -mode inv -module bridge_props -cell $122 -port B -portbit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:170.43-170.72
+FAIL 77 mutate -mode const1 -module bridge_props -cell $driver$dut.a_addr_q -port Q -portbit 11 -wire dut.a_addr_q -wirebit 11 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 78 mutate -mode const0 -module bridge_props -cell $driver$dut.a_be_q -port Q -portbit 0 -wire dut.a_be_q -wirebit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 79 mutate -mode cnot1 -module bridge_props -cell $driver$dut.a_wdata_q -port Q -portbit 27 -ctrlbit 4 -wire dut.a_wdata_q -wirebit 27 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 80 mutate -mode const1 -module bridge_props -cell $procmux$1073 -port S -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:110.37-110.57 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:110.7-110.57
+PASS 34 mutate -mode const1 -module bridge_props -cell $procmux$510 -port Y -portbit 13 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:215.36-219.14 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:215.20-219.14
+PASS 33 mutate -mode const1 -module bridge_props -cell $134 -port B -portbit 0 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:188.63-188.91
+PASS 15 mutate -mode const1 -module bridge_props -cell $73 -port A -portbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:146.11-146.20
+PASS 29 mutate -mode const1 -module bridge_props -cell $driver$dut.a_wdata_q -port AD -portbit 16 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:94.3
+FAIL 56 (unbounded proof) mutate -mode const0 -module bridge_props -cell $driver$dut.b_cnt_q -port Q -portbit 6 -wire dut.b_cnt_q -wirebit 6 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:196.3
+FAIL 51 (unbounded proof) mutate -mode cnot1 -module bridge_props -cell $procmux$684 -port A -portbit 15 -ctrlbit 3 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:224.17-233.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:208.7-245.14
+PASS 46 mutate -mode cnot0 -module bridge_props -cell $procmux$1081 -port Y -portbit 31 -ctrlbit 23 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:100.21-109.10 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:100.7-109.10
+PASS 41 mutate -mode inv -module bridge_props -cell $procmux$1064 -port A -portbit 12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:113.35-116.10 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:113.7-116.10
+PASS 57 mutate -mode const1 -module bridge_props -cell $procmux$1048 -port B -portbit 2 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:146.48-146.68 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:146.7-146.68
+PASS 61 mutate -mode cnot1 -module bridge_props -cell $60 -port Y -portbit 0 -ctrlbit 4 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:115.31-115.47
+PASS 65 mutate -mode const0 -module bridge_props -cell $217 -port A -portbit 7 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:178.21-178.41
+PASS 59 mutate -mode cnot1 -module bridge_props -cell $procmux$798_CMP0 -port A -portbit 2 -ctrlbit 1 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:190.16-190.99 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:185.5-193.12
+PASS 71 mutate -mode const1 -module bridge_props -cell $procmux$390 -port B -portbit 99 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.46-243.12 -src ../../../../rtl/user_domain/coral/coral_npu_obi.sv:238.18-243.12

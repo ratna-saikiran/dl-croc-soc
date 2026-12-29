@@ -1,0 +1,126 @@
+diff --git a/Bender.yml b/Bender.yml
+index 7b52622..0a41e08 100644
+--- a/Bender.yml
++++ b/Bender.yml
+@@ -40,6 +40,19 @@ sources:
+   # add your design files containing anything but modules (packages) here
+ 
+     # RTL
++  # Google Coral NPU (generated from github.com/google-coral/coralnpu @ 3ec25b1, Apache-2.0)
++  - target: not(netlist_yosys)
++    defines:
++      VLEN_128: ~
++      ZVE32F_ON: ~
++      ZVFBFWMA_ON: ~
++      TB_SUPPORT: ~
++      CORALNPU_STRUCTURAL_DATAPATH: ~
++    files:
++      - rtl/user_domain/coral/coral_sram.sv
++      - rtl/user_domain/coral/RvvCoreMiniAxi_small.sv
++      - rtl/user_domain/coral/coral_npu_obi.sv
++
+   - target: not(netlist_yosys)
+     files:
+       # Level 1
+diff --git a/rtl/test/tb_croc_soc.sv b/rtl/test/tb_croc_soc.sv
+index 37110b0..d7e27a5 100644
+--- a/rtl/test/tb_croc_soc.sv
++++ b/rtl/test/tb_croc_soc.sv
+@@ -163,8 +163,10 @@ module tb_croc_soc #(
+   // start waveform dump at time 0, independent of stimuli
+   initial begin
+     `ifdef TRACE_WAVE
+-      $dumpfile("croc.vcd");
+-      $dumpvars(1, i_croc_soc);
++      if ($test$plusargs("wave")) begin
++        $dumpfile("croc.vcd");
++        $dumpvars(1, i_croc_soc);
++      end
+     `endif
+   end
+ 
+diff --git a/rtl/user_domain.sv b/rtl/user_domain.sv
+index 84aace1..da25640 100644
+--- a/rtl/user_domain.sv
++++ b/rtl/user_domain.sv
+@@ -24,7 +24,6 @@ module user_domain import user_pkg::*; import croc_pkg::*; #(
+   output logic [NumExternalIrqs-1:0] interrupts_o    // interrupts to core
+ );
+ 
+-  assign interrupts_o = '0;
+ 
+ 
+   //////////////////////
+@@ -32,7 +31,6 @@ module user_domain import user_pkg::*; import croc_pkg::*; #(
+   /////////////////////
+ 
+   // No manager so we don't need a obi_mux module and just terminate the request properly
+-  assign user_mgr_obi_req_o = '0;
+ 
+ 
+   ////////////////////////////
+@@ -61,6 +59,31 @@ module user_domain import user_pkg::*; import croc_pkg::*; #(
+   assign user_design_obi_req              = all_user_sbr_obi_req[UserDesign];
+   assign all_user_sbr_obi_rsp[UserDesign] = user_design_obi_rsp;
+ 
++  sbr_obi_req_t user_coral_obi_req;
++  sbr_obi_rsp_t user_coral_obi_rsp;
++  assign user_coral_obi_req               = all_user_sbr_obi_req[UserCoral];
++  assign all_user_sbr_obi_rsp[UserCoral]  = user_coral_obi_rsp;
++
++  logic coral_irq;
++  assign interrupts_o = {{(NumExternalIrqs-1){1'b0}}, coral_irq};
++
++  // Google Coral NPU (vector RISC-V ML accelerator)
++  coral_npu_obi #(
++    .sbr_req_t ( sbr_obi_req_t ),
++    .sbr_rsp_t ( sbr_obi_rsp_t ),
++    .mgr_req_t ( mgr_obi_req_t ),
++    .mgr_rsp_t ( mgr_obi_rsp_t )
++  ) i_coral_npu (
++    .clk_i,
++    .rst_ni,
++    .testmode_i,
++    .sbr_req_i ( user_coral_obi_req ),
++    .sbr_rsp_o ( user_coral_obi_rsp ),
++    .mgr_req_o ( user_mgr_obi_req_o ),
++    .mgr_rsp_i ( user_mgr_obi_rsp_i ),
++    .irq_o     ( coral_irq          )
++  );
++
+ 
+   //-----------------------------------------------------------------------------------------------
+   // Demultiplex to User Subordinates according to address map
+diff --git a/rtl/user_pkg.sv b/rtl/user_pkg.sv
+index 8b2dedd..0158070 100644
+--- a/rtl/user_pkg.sv
++++ b/rtl/user_pkg.sv
+@@ -26,15 +26,25 @@ package user_pkg;
+   /// Enum with user domain demultiplexer subordinate idxs
+   typedef enum bit [4:0]  {
+     UserError  = 0,
+-    UserDesign = 1
++    UserDesign = 1,
++    UserCoral  = 2
+   } user_demux_outputs_e;
+ 
++  // Coral NPU local window ("highmem" map: ITCM 0x0, DTCM 0x10_0000, CSR 0x20_0000)
++  localparam bit [31:0] CoralNpuBaseAddr = croc_pkg::UserBaseAddr + 32'h0100_0000;
++  localparam bit [31:0] CoralNpuSize     = 32'h0040_0000;
++
+   /// Address rules given to user domain demultiplexer (see croc_pkg.sv for examples)
+-  localparam croc_pkg::addr_map_rule_t [0:0] UserAddrMap = '{
++  localparam croc_pkg::addr_map_rule_t [1:0] UserAddrMap = '{
++    '{
++      idx:        UserCoral,
++      start_addr: CoralNpuBaseAddr,
++      end_addr:   CoralNpuBaseAddr + CoralNpuSize
++    },
+     '{
+       idx:        UserDesign,
+       start_addr: croc_pkg::UserBaseAddr,
+-      end_addr:   croc_pkg::UserBaseAddr + 32'h1000_0000
++      end_addr:   croc_pkg::UserBaseAddr + 32'h0100_0000
+     }
+   };
+   // All addresses outside the defined address rules go to the error subordinate

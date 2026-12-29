@@ -1,0 +1,62 @@
+2.53. Printing statistics.
+
+=== croc_soc ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    47252 wires
+   252350 wire bits
+     5781 public wires
+   108951 public wire bits
+       15 ports
+       60 port bits
+    52011 cells
+        2   BSCANE2
+        2   BUFG
+        2   BUFGCE
+        2   BUFGMUX
+        4   DSP48E2
+      668   INV
+        3   LUT1
+     6531   LUT2
+     7130   LUT3
+    13227   LUT4
+    18685   LUT5
+     5695   LUT6
+       46   RAM32M16
+        2   RAMB18E2
+       12   RAMB36E2
+3. Printing statistics.
+
+=== croc_soc ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    47252 wires
+   252350 wire bits
+     5781 public wires
+   108951 public wire bits
+       15 ports
+       60 port bits
+    65206 cells
+        2   BSCANE2
+        2   BUFG
+        2   BUFGCE
+        2   BUFGMUX
+      922   CARRY4
+        4   DSP48E2
+    10327   FDCE
+       69   FDPE
+     1765   FDRE
+      668   INV
+        3   LUT1
+     6531   LUT2
+     7130   LUT3
+    13227   LUT4
+    18685   LUT5
+     5695   LUT6
+       83   MUXF7
+       29   MUXF8
+       46   RAM32M16
+        2   RAMB18E2
+       12   RAMB36E2

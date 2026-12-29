@@ -1,0 +1,422 @@
+diff --git a/sw/lib/inc/npu_kernel.h b/sw/lib/inc/npu_kernel.h
+index 6547341..56dba1b 100644
+--- a/sw/lib/inc/npu_kernel.h
++++ b/sw/lib/inc/npu_kernel.h
+@@ -1,11 +1,25 @@
+-// generated from npu_kernel.c by build.sh
+-#define NPU_KERNEL_WORDS 55
++// generated from sw/npu/npu_kernel.c by build.sh
++#define NPU_KERNEL_WORDS 69
+ static const unsigned int npu_kernel[NPU_KERNEL_WORDS] = {
++  0x00000297,
++  0x02028293,
++  0x30529073,
+   0x00102137,
+   0xf0010113,
+-  0x00c000ef,
++  0x038000ef,
+   0x08000073,
+   0x0000006f,
++  0x001022b7,
++  0xf0028293,
++  0x34202373,
++  0x0062a823,
++  0x34102373,
++  0x0062aa23,
++  0x34302373,
++  0x0062ac23,
++  0x0ff0000f,
++  0x00100073,
++  0x0000006f,
+   0x001027b7,
+   0xf047a503,
+   0x00100637,
+diff --git a/sw/lib/inc/npu_probe.h b/sw/lib/inc/npu_probe.h
+new file mode 100644
+index 0000000..0b0ab2f
+--- /dev/null
++++ b/sw/lib/inc/npu_probe.h
+@@ -0,0 +1,90 @@
++// generated from sw/npu/npu_probe.S by build.sh
++#define NPU_PROBE_WORDS 86
++static const unsigned int npu_probe[NPU_PROBE_WORDS] = {
++  0x00102437,
++  0xf0040413,
++  0x00c42283,
++  0x00128293,
++  0x00542623,
++  0x00842283,
++  0x00028863,
++  0x00000297,
++  0x11828293,
++  0x30529073,
++  0x00042503,
++  0x00442583,
++  0x02050863,
++  0xfff50513,
++  0x0a050a63,
++  0xfff50513,
++  0x0a050a63,
++  0xfff50513,
++  0x0a050c63,
++  0xfff50513,
++  0x0c050063,
++  0xfff50513,
++  0x0c050063,
++  0x00100073,
++  0x00000393,
++  0x00000e13,
++  0x00758eb3,
++  0x000ecf03,
++  0x005e1f93,
++  0x01be5e13,
++  0x01fe6e33,
++  0x01ee0e33,
++  0x03ee8023,
++  0x00138393,
++  0x02000f93,
++  0xfdf3eee3,
++  0x03c42023,
++  0x00000393,
++  0x00000e13,
++  0x00758eb3,
++  0x000e9f03,
++  0x01ee0e33,
++  0x05ee9023,
++  0x00238393,
++  0x02000f93,
++  0xfff3e4e3,
++  0x03c42223,
++  0x00000393,
++  0x00000e13,
++  0x00758eb3,
++  0x000eaf03,
++  0x01ee4e33,
++  0x01ee0e33,
++  0x07eea023,
++  0x00438393,
++  0x02000f93,
++  0xfff3e2e3,
++  0x03c42423,
++  0x0340006f,
++  0xffffffff,
++  0x02c0006f,
++  0x0005a283,
++  0x02542023,
++  0x0200006f,
++  0x0085a023,
++  0x0ff0000f,
++  0x00042283,
++  0x0100006f,
++  0x00000073,
++  0x0080006f,
++  0x00058067,
++  0x000062b7,
++  0x00d28293,
++  0x00542e23,
++  0x0ff0000f,
++  0x08000073,
++  0x0000006f,
++  0x342022f3,
++  0x00542823,
++  0x341022f3,
++  0x00542a23,
++  0x343022f3,
++  0x00542c23,
++  0x0ff0000f,
++  0x00100073,
++  0x0000006f
++};
+diff --git a/sw/npu/build.sh b/sw/npu/build.sh
+index aa6e7f1..c95e781 100755
+--- a/sw/npu/build.sh
++++ b/sw/npu/build.sh
+@@ -2,17 +2,24 @@
+ set -e
+ cd "$(dirname "$0")"
+ CC=riscv64-unknown-elf-gcc
+-$CC -O2 -march=rv32im_zicsr -mabi=ilp32 -nostdlib -ffreestanding -fno-builtin -static \
+-    -T npu_link.ld npu_crt.S npu_kernel.c -o npu_kernel.elf
+-riscv64-unknown-elf-objcopy -O binary -j .text npu_kernel.elf npu_kernel.bin
+-riscv64-unknown-elf-objdump -d npu_kernel.elf > npu_kernel.dump
+-python3 -c "
+-import struct
+-d=open('npu_kernel.bin','rb').read(); d+=b'\0'*((-len(d))%4)
++# gen <name> <sources...>: link for the NPU and write ../lib/inc/<name>.h
++gen() {
++    local n=$1; shift
++    $CC -O2 -march=rv32im_zicsr -mabi=ilp32 -nostdlib -ffreestanding -fno-builtin -static \
++        -T npu_link.ld "$@" -o $n.elf
++    riscv64-unknown-elf-objcopy -O binary -j .text $n.elf $n.bin
++    riscv64-unknown-elf-objdump -d $n.elf > $n.dump
++    python3 -c "
++import struct,sys
++n=sys.argv[1]
++d=open(n+'.bin','rb').read(); d+=b'\0'*((-len(d))%4)
+ w=struct.unpack('<%dI'%(len(d)//4),d)
+-print('// generated from npu_kernel.c by build.sh')
+-print('#define NPU_KERNEL_WORDS %d'%len(w))
+-print('static const unsigned int npu_kernel[NPU_KERNEL_WORDS] = {')
++print('// generated from sw/npu/%s by build.sh'%sys.argv[2])
++print('#define %s_WORDS %d'%(n.upper(),len(w)))
++print('static const unsigned int %s[%s_WORDS] = {'%(n,n.upper()))
+ print(',\n'.join('  0x%08x'%x for x in w))
+-print('};')" > ../lib/inc/npu_kernel.h
+-echo "kernel: $(stat -c %s npu_kernel.bin) bytes"
++print('};')" $n "${@: -1}" > ../lib/inc/$n.h
++    echo "$n: $(stat -c %s $n.bin) bytes"
++}
++gen npu_kernel npu_crt.S npu_kernel.c
++gen npu_probe npu_probe.S
+diff --git a/sw/npu/npu_crt.S b/sw/npu/npu_crt.S
+index f355097..da77719 100644
+--- a/sw/npu/npu_crt.S
++++ b/sw/npu/npu_crt.S
+@@ -1,10 +1,24 @@
+-# Minimal Coral NPU startup: code in ITCM (0x0), data/stack in DTCM (0x10000-0x12000)
++# Minimal Coral NPU startup: code in ITCM (0x0), data/stack in DTCM (0x100000-0x102000)
++# Mailbox words written here on a fault: 0x101F10 mcause, 0x101F14 mepc, 0x101F18 mtval
+     .section .text._start
+     .globl _start
+ _start:
++    la   t0, _trap               # mtvec is 0 after reset: without this a fault restarts the program silently
++    csrw mtvec, t0
+     li   sp, 0x00101F00          # stack below the mailbox
+-
+-
+     call main
+-    .word 0x08000073             # mpause -> NPU halts, raises io_halted
++    .word 0x08000073             # mpause -> NPU halts, raises io_halted (interrupt, status = 1)
+ 1:  j 1b
++
++    .balign 4
++_trap:
++    li   t0, 0x00101F00
++    csrr t1, mcause
++    sw   t1, 16(t0)
++    csrr t1, mepc
++    sw   t1, 20(t0)
++    csrr t1, mtval
++    sw   t1, 24(t0)
++    fence
++    ebreak                       # NPU halts with the fault flag (interrupt, status = 3)
++2:  j 2b
+diff --git a/sw/npu/npu_probe.S b/sw/npu/npu_probe.S
+new file mode 100644
+index 0000000..c6df8d1
+--- /dev/null
++++ b/sw/npu/npu_probe.S
+@@ -0,0 +1,101 @@
++# NPU side of test_npu_fault.c: runs one small operation chosen by the mailbox, then stops with mpause.
++# Position independent and self contained; the host places it at ITCM address 0.
++# Mailbox (DTCM 0x101F00): +0 operation, +4 address, +8 trap handler (0 = leave mtvec at its reset value),
++#   +12 starts counted, +16 mcause, +20 mepc, +24 mtval, +28 done marker, +32.. results
++    .section .text._start
++    .globl _start
++_start:
++    li   s0, 0x00101F00
++    lw   t0, 12(s0)
++    addi t0, t0, 1
++    sw   t0, 12(s0)
++    lw   t0, 8(s0)
++    beqz t0, 1f
++    la   t0, trap
++    csrw mtvec, t0
++1:  lw   a0, 0(s0)
++    lw   a1, 4(s0)
++    beqz a0, op_copy
++    addi a0, a0, -1
++    beqz a0, op_illegal
++    addi a0, a0, -1
++    beqz a0, op_load
++    addi a0, a0, -1
++    beqz a0, op_store
++    addi a0, a0, -1
++    beqz a0, op_ecall
++    addi a0, a0, -1
++    beqz a0, op_jump
++    ebreak
++
++op_copy:                          # every load and store size on all byte lanes of host memory
++    li   t2, 0                    # 32 bytes: byte loads -> rotate-add checksum, byte stores to +32
++    li   t3, 0
++2:  add  t4, a1, t2
++    lbu  t5, 0(t4)
++    slli t6, t3, 5
++    srli t3, t3, 27
++    or   t3, t3, t6
++    add  t3, t3, t5
++    sb   t5, 32(t4)
++    addi t2, t2, 1
++    li   t6, 32
++    bltu t2, t6, 2b
++    sw   t3, 32(s0)
++    li   t2, 0                    # halfwords: sum of signed loads, stores to +64
++    li   t3, 0
++3:  add  t4, a1, t2
++    lh   t5, 0(t4)
++    add  t3, t3, t5
++    sh   t5, 64(t4)
++    addi t2, t2, 2
++    li   t6, 32
++    bltu t2, t6, 3b
++    sw   t3, 36(s0)
++    li   t2, 0                    # words: xor-add, stores to +96
++    li   t3, 0
++4:  add  t4, a1, t2
++    lw   t5, 0(t4)
++    xor  t3, t3, t5
++    add  t3, t3, t5
++    sw   t5, 96(t4)
++    addi t2, t2, 4
++    li   t6, 32
++    bltu t2, t6, 4b
++    sw   t3, 40(s0)
++    j    done
++op_illegal:
++    .word 0xffffffff
++    j    done
++op_load:
++    lw   t0, 0(a1)
++    sw   t0, 32(s0)
++    j    done
++op_store:
++    sw   s0, 0(a1)
++    fence
++    lw   t0, 0(s0)
++    j    done
++op_ecall:
++    ecall
++    j    done
++op_jump:
++    jr   a1
++done:
++    li   t0, 0x600D
++    sw   t0, 28(s0)
++    fence
++    .word 0x08000073              # mpause: halt, no fault
++5:  j    5b
++
++    .balign 4
++trap:                             # report the cause, then ebreak: halted = 1 and fault = 1
++    csrr t0, mcause
++    sw   t0, 16(s0)
++    csrr t0, mepc
++    sw   t0, 20(s0)
++    csrr t0, mtval
++    sw   t0, 24(s0)
++    fence
++    ebreak
++6:  j    6b
+diff --git a/sw/test/test_npu_fault.c b/sw/test/test_npu_fault.c
+new file mode 100644
+index 0000000..4fc3604
+--- /dev/null
++++ b/sw/test/test_npu_fault.c
+@@ -0,0 +1,106 @@
++// What the CPU sees when the NPU works, faults, or is given a bad address.
++//  * loads and stores of every size from the NPU to Croc SRAM, on every byte lane
++//  * illegal instruction, failing load, failing store, ecall, ebreak: each must reach the CPU as an
++//    interrupt with status = 3 (halted + fault) and the right cause, when the NPU firmware sets mtvec
++//  * the same illegal instruction without a handler: the NPU restarts from address 0 and never halts
++// Returns 0, or the number of the check that failed.
++#include "util.h"
++#include "config.h"
++#include "npu_probe.h"
++
++#define NPU_BASE       0x21000000u
++#define NPU_REG(off)   (*(volatile uint32_t *)(NPU_BASE + (off)))
++#define NPU_CSR_RESET  0x200000u
++#define NPU_CSR_PC     0x200004u
++#define NPU_CSR_STATUS 0x200008u
++#define MBOX(i)        NPU_REG(0x101F00u + 4 * (i))
++#define IRQ_NPU        20            // first user-domain interrupt
++#define BAD_ADDR       0x20000040u   // user domain, error subordinate answers
++
++enum { OP_COPY, OP_ILLEGAL, OP_LOAD, OP_STORE, OP_ECALL, OP_JUMP, OP_EBREAK };
++enum { M_OP, M_ADDR, M_TRAP, M_STARTS, M_CAUSE, M_EPC, M_TVAL, M_DONE, M_RES };
++
++static volatile int irqs;
++static uint32_t buf[32] __attribute__((aligned(16)));   // 4 x 32 bytes: source, byte copy, half copy, word copy
++
++void croc_interrupt_handler(uint32_t cause) {
++    if (cause == IRQ_NPU) irqs++;
++    set_interrupt_enable(0, IRQ_NPU);                   // level interrupt: stays up until the next NPU reset
++}
++
++static volatile uint32_t bus_errors;
++void croc_exception_handler(void) {                     // a failing CPU access: count it and step over it
++    uint32_t pc;
++    bus_errors++;
++    asm volatile("csrr %0, mepc" : "=r"(pc));
++    asm volatile("csrw mepc, %0" ::"r"(pc + 4));
++}
++
++// run one operation; 1 = the NPU halted and raised the interrupt, 0 = it did not
++static int run(int op, uint32_t addr, int trap) {
++    NPU_REG(NPU_CSR_RESET) = 1;                         // stop the core first; also drops halted and the interrupt
++    for (int i = M_STARTS; i < M_RES + 3; i++) MBOX(i) = 0;
++    MBOX(M_OP) = op; MBOX(M_ADDR) = addr; MBOX(M_TRAP) = trap;
++    irqs = 0;
++    NPU_REG(NPU_CSR_PC) = 0;
++    NPU_REG(NPU_CSR_RESET) = 0;
++    set_interrupt_enable(1, IRQ_NPU);
++    for (int t = 0; t < 400 && !irqs; t++) asm volatile("nop");
++    set_interrupt_enable(0, IRQ_NPU);
++    return irqs;
++}
++
++// expect a trap that stops the NPU: interrupt, halted + fault, cause and faulting address
++static int expect(int op, uint32_t addr, uint32_t cause, uint32_t tval) {
++    if (run(op, addr, 1) != 1)              return 1;
++    if (NPU_REG(NPU_CSR_STATUS) != 3)       return 2;
++    if (MBOX(M_CAUSE) != cause)             return 3;
++    if (MBOX(M_TVAL) != tval)               return 4;
++    if (MBOX(M_DONE) != 0)                  return 5;
++    return 0;
++}
++
++int main() {
++    int r;
++    for (int i = 0; i < NPU_PROBE_WORDS; i++) NPU_REG(4 * i) = npu_probe[i];
++    set_global_irq_enable(1);
++
++    // 1x: data path, all sizes and lanes, checked against the same arithmetic on the CPU
++    for (int i = 0; i < 8; i++) buf[i] = 0x81C2A3E4u + 0x1357ACEBu * i;
++    for (int i = 8; i < 32; i++) buf[i] = 0;
++    CHECK_ASSERT(10, run(OP_COPY, (uint32_t)buf, 1) == 1);
++    CHECK_ASSERT(11, NPU_REG(NPU_CSR_STATUS) == 1 && MBOX(M_DONE) == 0x600D);
++    uint32_t b = 0, h = 0, w = 0;
++    for (int i = 0; i < 32; i++) b = ((b << 5) | (b >> 27)) + ((uint8_t *)buf)[i];
++    for (int i = 0; i < 16; i++) h += ((int16_t *)buf)[i];
++    for (int i = 0; i < 8; i++) w = (w ^ buf[i]) + buf[i];
++    CHECK_ASSERT(12, MBOX(M_RES) == b);
++    CHECK_ASSERT(13, MBOX(M_RES + 1) == h);
++    CHECK_ASSERT(14, MBOX(M_RES + 2) == w);
++    for (int i = 0; i < 24; i++) CHECK_ASSERT(15 + i / 8, buf[8 + i] == buf[i % 8]);
++
++    // 2x..6x: faults reach the CPU
++    if ((r = expect(OP_ILLEGAL, 0, 2, 0xffffffffu)))  return 20 + r;
++    if ((r = expect(OP_LOAD, BAD_ADDR, 5, BAD_ADDR)))  return 30 + r;
++    if ((r = expect(OP_STORE, BAD_ADDR, 7, BAD_ADDR))) return 40 + r;
++    if ((r = expect(OP_ECALL, 0, 11, 0)))              return 50 + r;
++    CHECK_ASSERT(60, run(OP_EBREAK, 0, 0) == 1 && NPU_REG(NPU_CSR_STATUS) == 3);
++    // a good run after a fault: the fault flag must clear
++    CHECK_ASSERT(61, run(OP_LOAD, (uint32_t)buf, 1) == 1 && NPU_REG(NPU_CSR_STATUS) == 1);
++    CHECK_ASSERT(62, MBOX(M_RES) == buf[0]);
++
++    // 7x: no handler. The fault is silent: no interrupt, status 0, and the program has started again
++    CHECK_ASSERT(70, run(OP_ILLEGAL, 0, 0) == 0);
++    CHECK_ASSERT(71, NPU_REG(NPU_CSR_STATUS) == 0);
++    CHECK_ASSERT(72, MBOX(M_STARTS) > 1);
++    NPU_REG(NPU_CSR_RESET) = 1;
++
++    // 8x: a CPU access to a hole in the NPU window must come back as a bus error, not hang
++    CHECK_ASSERT(80, bus_errors == 0);
++    (void)NPU_REG(0x300000u);
++    CHECK_ASSERT(81, bus_errors == 1);
++    NPU_REG(0x300000u) = 1;
++    CHECK_ASSERT(82, bus_errors == 2);
++    set_global_irq_enable(0);
++    return 0;
++}

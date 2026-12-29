@@ -1,0 +1,111 @@
+diff --git a/rtl/obi_uart/obi_uart.sv b/rtl/obi_uart/obi_uart.sv
+index 8696f47..76d916c 100644
+--- a/rtl/obi_uart/obi_uart.sv
++++ b/rtl/obi_uart/obi_uart.sv
+@@ -45,6 +45,7 @@ module obi_uart #(
+ 
+   //--Receiver-and-Transmitter-Interface----------------------------------------------------------
+   logic rxd;
++  logic rxd_sync;
+   logic txd;
+ 
+   //--Receiver-Interrupt-Interface----------------------------------------------------------------
+@@ -100,9 +101,20 @@ module obi_uart #(
+     .reg_write_o (reg_write.modem)
+   );
+ 
++  //--Input-Synchronization-----------------------------------------------------------------------
++  // rxd_i is asynchronous: the first flop must see the pin directly, with no logic in front of it
++  sync #(
++    .STAGES (NrSyncStages)
++  ) i_sync_rxd (
++    .clk_i,
++    .rst_ni,
++    .serial_i(rxd_i),
++    .serial_o(rxd_sync)
++  );
++
+   //--Loopback-Mode-------------------------------------------------------------------------------
+   assign txd_o = (reg_read.mcr.loopback == 1'b1) ? 1'b1 : txd;
+-  assign rxd   = (reg_read.mcr.loopback == 1'b1) ? txd  : rxd_i;
++  assign rxd   = (reg_read.mcr.loopback == 1'b1) ? txd  : rxd_sync;
+ 
+   ////////////////////////////////////////////////////////////////////////////////////////////////
+   // BAUDRATE GENERATION //
+diff --git a/rtl/obi_uart/obi_uart_rx.sv b/rtl/obi_uart/obi_uart_rx.sv
+index 72145a2..132cb4f 100644
+--- a/rtl/obi_uart/obi_uart_rx.sv
++++ b/rtl/obi_uart/obi_uart_rx.sv
+@@ -16,7 +16,7 @@ module obi_uart_rx import obi_uart_pkg::*; #()
+   input logic  oversample_rate_edge_i,
+   input logic  baud_rate_edge_i,
+ 
+-  input logic  rxd_i,
++  input logic  rxd_i, // synchronous to clk_i
+ 
+   output logic trigger_o,
+   output logic timeout_o,
+@@ -127,16 +127,9 @@ module obi_uart_rx import obi_uart_pkg::*; #()
+   ////////////////////////////////////////////////////////////////////////////////////////////////
+ 
+   //----------------------------------------------------------------------------------------------
+-  // 2-Stage Input Synchronization
++  // Input (synchronized in obi_uart, before the loopback multiplexer)
+   //----------------------------------------------------------------------------------------------
+-  sync #(
+-    .STAGES (NrSyncStages)
+-  ) i_sync (
+-    .clk_i,
+-    .rst_ni,
+-    .serial_i(rxd_i),
+-    .serial_o(sync_rxd)
+-  );
++  assign sync_rxd = rxd_i;
+ 
+   //----------------------------------------------------------------------------------------------
+   // 3-Sample Majority Filter
+diff --git a/sw/test/test_uart_loopback.c b/sw/test/test_uart_loopback.c
+new file mode 100644
+index 0000000..8948637
+--- /dev/null
++++ b/sw/test/test_uart_loopback.c
+@@ -0,0 +1,39 @@
++// UART loopback: what is sent must come back, for every bit pattern class, for several word formats, in order.
++// Unlike the loopback step in test_uart.c this fails when nothing is received.
++#include "util.h"
++#include "uart.h"
++#include "config.h"
++
++static const uint8_t pat[] = {0x00, 0xFF, 0x55, 0xAA, 0x01, 0x80, 0x7E, 0xC3};
++
++static int recv(void) {
++    for (int t = 0; t < 20000; t++) if (uart_read_ready()) return uart_read();
++    return -1;
++}
++
++int main() {
++    uart_init();
++    *reg8(UART_BASE_ADDR, UART_LINE_CONTROL_REG_OFFSET) = 0x83;    // divisor 2: the fastest this UART accepts (1 turns it off)
++    *reg8(UART_BASE_ADDR, UART_DLAB_LSB_REG_OFFSET)     = 2;
++    *reg8(UART_BASE_ADDR, UART_DLAB_MSB_REG_OFFSET)     = 0;
++    *reg8(UART_BASE_ADDR, UART_LINE_CONTROL_REG_OFFSET) = 0x03;
++    uart_loopback_enable();
++    // 1x-3x: 8N1, 8E1, 7O2, one byte at a time
++    static const uint8_t fmt[] = {0x03, 0x1B, 0x0E};
++    for (int f = 0; f < 3; f++) {
++        *reg8(UART_BASE_ADDR, UART_LINE_CONTROL_REG_OFFSET) = fmt[f];
++        for (unsigned i = 0; i < sizeof(pat); i++) {
++            uart_write(pat[i]);
++            int r = recv();
++            CHECK_ASSERT(10 * (f + 1), r >= 0);
++            CHECK_ASSERT(10 * (f + 1) + 1, r == (pat[i] & (f == 2 ? 0x7F : 0xFF)));
++            CHECK_ASSERT(10 * (f + 1) + 2, (*reg8(UART_BASE_ADDR, UART_LINE_STATUS_REG_OFFSET) & 0x1E) == 0);
++        }
++    }
++    // 40: a burst through the FIFO keeps its order
++    *reg8(UART_BASE_ADDR, UART_LINE_CONTROL_REG_OFFSET) = 0x03;
++    for (unsigned i = 0; i < sizeof(pat); i++) uart_write(pat[i]);
++    for (unsigned i = 0; i < sizeof(pat); i++) CHECK_ASSERT(40, recv() == pat[i]);
++    uart_loopback_disable();
++    return 0;
++}
