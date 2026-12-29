@@ -16,7 +16,7 @@ module obi_uart_rx import obi_uart_pkg::*; #()
   input logic  oversample_rate_edge_i,
   input logic  baud_rate_edge_i,
 
-  input logic  rxd_i,
+  input logic  rxd_i, // synchronous to clk_i
 
   output logic trigger_o,
   output logic timeout_o,
@@ -127,16 +127,9 @@ module obi_uart_rx import obi_uart_pkg::*; #()
   ////////////////////////////////////////////////////////////////////////////////////////////////
 
   //----------------------------------------------------------------------------------------------
-  // 2-Stage Input Synchronization
+  // Input (synchronized in obi_uart, before the loopback multiplexer)
   //----------------------------------------------------------------------------------------------
-  sync #(
-    .STAGES (NrSyncStages)
-  ) i_sync (
-    .clk_i,
-    .rst_ni,
-    .serial_i(rxd_i),
-    .serial_o(sync_rxd)
-  );
+  assign sync_rxd = rxd_i;
 
   //----------------------------------------------------------------------------------------------
   // 3-Sample Majority Filter

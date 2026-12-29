@@ -1,10 +1,24 @@
-// generated from npu_kernel.c by build.sh
-#define NPU_KERNEL_WORDS 55
+// generated from sw/npu/npu_kernel.c by build.sh
+#define NPU_KERNEL_WORDS 69
 static const unsigned int npu_kernel[NPU_KERNEL_WORDS] = {
+  0x00000297,
+  0x02028293,
+  0x30529073,
   0x00102137,
   0xf0010113,
-  0x00c000ef,
+  0x038000ef,
   0x08000073,
+  0x0000006f,
+  0x001022b7,
+  0xf0028293,
+  0x34202373,
+  0x0062a823,
+  0x34102373,
+  0x0062aa23,
+  0x34302373,
+  0x0062ac23,
+  0x0ff0000f,
+  0x00100073,
   0x0000006f,
   0x001027b7,
   0xf047a503,

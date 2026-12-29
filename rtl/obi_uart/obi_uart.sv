@@ -45,6 +45,7 @@ module obi_uart #(
 
   //--Receiver-and-Transmitter-Interface----------------------------------------------------------
   logic rxd;
+  logic rxd_sync;
   logic txd;
 
   //--Receiver-Interrupt-Interface----------------------------------------------------------------
@@ -100,9 +101,20 @@ module obi_uart #(
     .reg_write_o (reg_write.modem)
   );
 
+  //--Input-Synchronization-----------------------------------------------------------------------
+  // rxd_i is asynchronous: the first flop must see the pin directly, with no logic in front of it
+  sync #(
+    .STAGES (NrSyncStages)
+  ) i_sync_rxd (
+    .clk_i,
+    .rst_ni,
+    .serial_i(rxd_i),
+    .serial_o(rxd_sync)
+  );
+
   //--Loopback-Mode-------------------------------------------------------------------------------
   assign txd_o = (reg_read.mcr.loopback == 1'b1) ? 1'b1 : txd;
-  assign rxd   = (reg_read.mcr.loopback == 1'b1) ? txd  : rxd_i;
+  assign rxd   = (reg_read.mcr.loopback == 1'b1) ? txd  : rxd_sync;
 
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // BAUDRATE GENERATION //
