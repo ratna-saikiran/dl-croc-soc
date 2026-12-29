@@ -27,7 +27,7 @@ A RISC-V system-on-chip with a deep-learning accelerator, built with open-source
 | `layouts/base_croc/` | GDS and picture of the base Croc chip |
 | `archive/` | Abandoned attempts: the vector NPU (could not be routed), its MAC block, and a MathWorks processor script |
 
-`sky130/ll_chip/` holds the settings of an earlier run, not those of `full9`.
+`sky130/ll_chip/config.json` holds the settings of run `full9`. It was edited by hand after `mkchip.py` wrote it, and running `mkchip.py` again overwrites those edits. `helpers/` has small scripts used during that run. The NPU test start-up code used on the Mac for `full9` does not have the fault handler that `sw/npu/` has here; that is software only and does not change the chip.
 
 The NPU appears to the Croc core as a 4 MB window at `0x2100_0000`. The NPU reaches Croc memory through its own bus port, and raises user interrupt 0 when it halts.
 
@@ -41,7 +41,7 @@ make -C sw bin/test/test_coral_npu.hex
 cd verilator && ./run_verilator.sh --build && ./run_verilator.sh --run ../sw/bin/test/test_coral_npu.hex
 
 # Layout
-cd sky130/ll_chip && python3 mkchip.py
+cd sky130/ll_chip
 librelane --manual-pdk --pdk-root $PDK_ROOT --pdk sky130A --scl sky130_fd_sc_hd --run-tag <tag> config.json
 ```
 
